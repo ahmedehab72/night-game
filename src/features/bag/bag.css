@@ -1,0 +1,89 @@
+html.gn-bag-open { overflow: hidden !important; }
+
+.gn-bag-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(24, 58, 56, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.gn-bag-backdrop.is-open { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
+
+/* The app is always RTL, so the drawer comes in from the left (the nav's bag button side). */
+.gn-bag {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(440px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--gn-cream);
+  color: var(--gn-green);
+  box-shadow: 0 0 80px rgba(24, 58, 56, 0.35);
+  transform: translateX(-104%);
+  visibility: hidden;
+  /* visibility flips instantly on open (so focus() works at once) and after the slide-out on close */
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.45s;
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+}
+.gn-bag.is-open { transform: none; visibility: visible; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s; }
+.gn-bag button, .gn-bag a { font-family: inherit !important; }
+
+.gn-bag-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid var(--gn-green-15); }
+.gn-bag-head h2 { margin: 0; font-size: 28px; font-weight: 800; }
+.gn-bag-head h2 span {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding-inline: 8px; margin-inline-start: 6px;
+  border-radius: 15px; background: var(--gn-orange-ink); color: var(--gn-cream); font-size: 16px;
+}
+.gn-bag-x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; transition: background 0.2s ease; }
+.gn-bag-x:hover { background: var(--gn-green-15); }
+
+.gn-bag-ship { position: relative; margin: 0; padding: 14px 24px 18px; font-size: 15px; background: rgba(236, 93, 61, 0.1); }
+.gn-bag-ship i { position: absolute; inset-inline: 24px; bottom: 8px; height: 4px; border-radius: 2px; background: var(--gn-green-15); overflow: hidden; }
+.gn-bag-ship i::after { content: ''; position: absolute; inset: 0; transform-origin: right; transform: scaleX(var(--p)); background: var(--gn-orange); border-radius: 2px; transition: transform 0.4s ease; }
+.gn-bag-ship.is-free { padding-bottom: 14px; font-weight: 700; color: var(--gn-green); }
+
+.gn-bag-lines { flex: 1; overflow-y: auto; margin: 0; padding: 8px 24px; list-style: none; }
+.gn-bag-lines li { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--gn-green-15); }
+.gn-bag-lines img { width: 56px; height: auto; border-radius: 10px; box-shadow: 0 6px 16px rgba(24, 58, 56, 0.2); }
+.gn-bag-info { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.gn-bag-info a { font-size: 19px; font-weight: 800; }
+.gn-bag-info a:hover { color: var(--gn-orange-ink); }
+.gn-bag-info small { font-size: 13px; opacity: 0.65; letter-spacing: 0.06em; }
+.gn-bag-qty { margin-top: 6px; display: inline-flex; align-items: center; border: 1px solid var(--gn-green-15); border-radius: var(--gn-radius-pill); }
+.gn-bag-qty button { width: 34px; height: 34px; font-size: 20px; border-radius: 50%; transition: background 0.2s ease; }
+.gn-bag-qty button:hover { background: var(--gn-green-15); }
+.gn-bag-qty span { min-width: 26px; text-align: center; font-weight: 800; }
+.gn-bag-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+.gn-bag-side b { font-size: 18px; font-weight: 800; white-space: nowrap; }
+.gn-bag-rm { font-size: 13px; color: var(--gn-green-60); text-decoration: underline; }
+.gn-bag-rm:hover { color: var(--gn-orange-ink); }
+
+.gn-bag-foot { padding: 18px 24px 24px; border-top: 1px solid var(--gn-green-15); background: rgba(35, 84, 81, 0.05); }
+.gn-bag-foot dl { margin: 0 0 16px; display: grid; gap: 8px; }
+.gn-bag-foot dl div { display: flex; justify-content: space-between; font-size: 16px; }
+.gn-bag-foot dt { opacity: 0.75; }
+.gn-bag-foot dd { margin: 0; font-weight: 700; }
+.gn-bag-foot .is-total { padding-top: 10px; border-top: 1px dashed var(--gn-green-15); font-size: 22px; }
+.gn-bag-foot .is-total dt { opacity: 1; font-weight: 800; }
+.gn-bag-foot .is-total dd { font-weight: 800; }
+
+.gn-bag-btn {
+  display: grid; place-items: center; width: 100%; padding: 16px 24px;
+  border-radius: var(--gn-radius-pill); background: var(--gn-orange-ink); color: var(--gn-cream);
+  font-size: 19px; font-weight: 800; transition: filter 0.2s ease, transform 0.2s ease;
+}
+.gn-bag-btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
+
+.gn-bag-empty { flex: 1; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 40px; text-align: center; }
+.gn-bag-empty p { margin: 0; font-size: 20px; }
+.gn-bag-empty p:first-child { font-size: 28px; font-weight: 800; }
+.gn-bag-empty .gn-bag-btn { margin-top: 18px; width: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-bag, .gn-bag-backdrop { transition-duration: 0.001ms; }
+}

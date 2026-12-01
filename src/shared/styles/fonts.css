@@ -1,0 +1,51 @@
+/* Thmanyah Sans: files go in /public/fonts (see the README there). Missing files fall back silently. */
+@font-face {
+  font-family: 'Thmanyah Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: local('Thmanyah Sans Light'), local('ThmanyahSans-Light'),
+    url('/fonts/ThmanyahSans-Light.woff2') format('woff2'),
+    url('/fonts/ThmanyahSans-Light.otf') format('opentype'),
+    url('/fonts/ThmanyahSans-Light.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Thmanyah Sans Regular'), local('ThmanyahSans-Regular'),
+    url('/fonts/ThmanyahSans-Regular.woff2') format('woff2'),
+    url('/fonts/ThmanyahSans-Regular.otf') format('opentype'),
+    url('/fonts/ThmanyahSans-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Thmanyah Sans Medium'), local('ThmanyahSans-Medium'),
+    url('/fonts/ThmanyahSans-Medium.woff2') format('woff2'),
+    url('/fonts/ThmanyahSans-Medium.otf') format('opentype'),
+    url('/fonts/ThmanyahSans-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Thmanyah Sans Bold'), local('ThmanyahSans-Bold'),
+    url('/fonts/ThmanyahSans-Bold.woff2') format('woff2'),
+    url('/fonts/ThmanyahSans-Bold.otf') format('opentype'),
+    url('/fonts/ThmanyahSans-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: local('Thmanyah Sans Black'), local('ThmanyahSans-Black'),
+    url('/fonts/ThmanyahSans-Black.woff2') format('woff2'),
+    url('/fonts/ThmanyahSans-Black.otf') format('opentype'),
+    url('/fonts/ThmanyahSans-Black.ttf') format('truetype');
+}

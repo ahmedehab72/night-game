@@ -1,0 +1,41 @@
+/* Game Night design tokens.
+   تتسمّى بـ --gn-* عشان ما تتعارضش مع متغيرات الجاليري القديمة في index.css. */
+
+:root {
+  /* Palette */
+  --gn-orange: #ec5d3d;
+  --gn-green: #235451;
+  --gn-cream: #fdfbef;
+
+  /* Derived */
+  --gn-orange-dark: #d4492a;
+  /* Accessible orange: 4.6:1 against cream. Use for small text and for buttons with cream text; the brighter --gn-orange is for large surfaces. */
+  --gn-orange-ink: #c8462a;
+  --gn-orange-ink-hover: #ae3a20;
+  /* Light orange for small text on dark green (5:1). */
+  --gn-orange-light: #ffb4a2;
+  --gn-green-deep: #183a38;
+  /* Secondary text on cream. Kept above 4.5:1 (it was 0.6 -> 3:1). */
+  --gn-green-60: rgba(35, 84, 81, 0.82);
+  --gn-green-15: rgba(35, 84, 81, 0.15);
+  --gn-cream-70: rgba(253, 251, 239, 0.7);
+  --gn-cream-15: rgba(253, 251, 239, 0.15);
+
+  /* Surfaces: افتراضيًا فاتح */
+  --gn-bg: var(--gn-cream);
+  --gn-fg: var(--gn-green);
+  --gn-accent: var(--gn-orange);
+
+  /* Type */
+  --gn-font: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif;
+
+  /* Shape */
+  --gn-radius-card: 28px;
+  --gn-radius-pill: 999px;
+}
+
+/* قسم غامق: بدّل الخلفية والنص بس */
+.gn-dark {
+  --gn-bg: var(--gn-green);
+  --gn-fg: var(--gn-cream);
+}

@@ -1,0 +1,86 @@
+/* Checkout (design only). Same page-scroll rules as the game page: body stays overflow:visible. */
+html.gn-page, body.gn-page { height: auto; min-height: 100%; background: var(--gn-cream); }
+html.gn-page { overflow-x: hidden; overflow-y: auto; }
+body.gn-page { overflow: visible; user-select: auto; }
+
+.gn-co { min-height: 100vh; background: var(--gn-cream); color: var(--gn-green); font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important; }
+.gn-co button, .gn-co input, .gn-co textarea, .gn-co a { font-family: inherit !important; }
+.gn-co-wrap { max-width: 1100px; margin-inline: auto; padding: 120px clamp(20px, 4vw, 40px) 80px; }
+.gn-co-kicker { font-size: 18px; font-weight: 800; color: var(--gn-orange-ink); }
+.gn-co h1 { margin: 6px 0 0; font-size: clamp(44px, 7vw, 92px); line-height: 1; font-weight: 800; }
+.gn-co-lead { margin: 14px 0 0; font-size: 20px; line-height: 1.7; opacity: 0.8; }
+
+.gn-co-grid { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+
+.gn-co-form { display: grid; gap: 28px; }
+.gn-co-form fieldset { margin: 0; padding: 26px; border: 0; border-radius: 28px; background: rgba(35, 84, 81, 0.07); display: grid; gap: 16px; }
+.gn-co-form legend { padding: 0; margin-bottom: 4px; font-size: 24px; font-weight: 800; float: right; width: 100%; }
+.gn-co-form legend + * { clear: both; }
+.gn-co-form label { display: grid; gap: 7px; font-size: 16px; font-weight: 700; }
+.gn-co-form input:not([type='radio']), .gn-co-form textarea {
+  width: 100%; padding: 14px 16px; border-radius: 16px; border: 2px solid transparent; background: var(--gn-cream); color: var(--gn-green);
+  font-size: 17px; font-weight: 500; resize: vertical; transition: border-color 0.2s ease;
+}
+.gn-co-form input::placeholder, .gn-co-form textarea::placeholder { color: rgba(35, 84, 81, 0.4); }
+.gn-co-form input:focus, .gn-co-form textarea:focus { outline: none; border-color: var(--gn-orange); }
+.gn-co-form input:user-invalid, .gn-co-form textarea:user-invalid { border-color: #c0392b; }
+.gn-co-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.gn-co-pay { display: grid; gap: 10px; }
+.gn-co-pay label {
+  position: relative; display: grid; gap: 2px; padding: 16px 52px 16px 18px; border-radius: 18px; border: 2px solid transparent; background: var(--gn-cream); cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.gn-co-pay label.is-on { border-color: var(--gn-orange); }
+.gn-co-pay input { position: absolute; inset-inline-start: auto; right: 18px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; accent-color: var(--gn-orange); }
+.gn-co-pay small { font-weight: 500; opacity: 0.65; }
+.gn-co-cardmock { display: grid; gap: 10px; padding: 16px; border-radius: 18px; border: 2px dashed var(--gn-green-15); }
+.gn-co-cardmock p { margin: 0; font-size: 14px; opacity: 0.7; }
+.gn-co-cardmock input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.gn-co-btn {
+  display: inline-flex; align-items: center; justify-content: center; padding: 16px 34px; border-radius: var(--gn-radius-pill);
+  background: var(--gn-orange-ink); color: var(--gn-cream); font-size: 19px; font-weight: 800; transition: filter 0.2s ease, transform 0.2s ease;
+}
+.gn-co-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+.gn-co-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.gn-co-place { width: 100%; padding: 20px; font-size: 22px; }
+.gn-co-note { margin: -14px 0 0; text-align: center; font-size: 14px; opacity: 0.7; }
+
+.gn-co-sum { position: sticky; top: 100px; padding: 26px; border-radius: 28px; background: var(--gn-green); color: var(--gn-cream); }
+.gn-co-sum h2 { margin: 0 0 14px; font-size: 24px; font-weight: 800; }
+.gn-co-sum ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.gn-co-sum li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.gn-co-sum img { width: 52px; height: auto; border-radius: 8px; }
+.gn-co-sum li b { display: block; font-size: 17px; }
+.gn-co-sum li small { opacity: 0.7; }
+.gn-co-sum li em { font-style: normal; font-weight: 800; }
+.gn-co-sum dl { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid rgba(253, 251, 239, 0.2); display: grid; gap: 8px; }
+.gn-co-sum dl div { display: flex; justify-content: space-between; font-size: 16px; }
+.gn-co-sum dd { margin: 0; font-weight: 700; }
+.gn-co-sum .is-total { padding-top: 10px; border-top: 1px dashed rgba(253, 251, 239, 0.25); font-size: 24px; font-weight: 800; }
+.gn-co-hint { margin: 10px 0 0; font-size: 14px; opacity: 0.75; }
+.gn-co-edit { margin-top: 16px; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; color: var(--gn-cream); opacity: 0.85; }
+.gn-co-edit:hover { color: #ffb4a2; opacity: 1; }
+
+/* empty + confirmation */
+.gn-co-empty { text-align: center; display: grid; justify-items: center; gap: 10px; min-height: 60vh; align-content: center; }
+.gn-co-empty .gn-co-btn { margin-top: 18px; }
+.gn-co-done .gn-co-wrap { text-align: center; display: grid; justify-items: center; gap: 6px; }
+.gn-co-card {
+  width: 150px; height: 210px; margin-bottom: 18px; border-radius: 18px; display: grid; place-items: center; background: var(--gn-orange); color: var(--gn-cream);
+  font-size: 90px; box-shadow: 0 30px 60px rgba(24, 58, 56, 0.3); animation: gn-co-deal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes gn-co-deal { from { opacity: 0; transform: translateY(-120px) rotate(-40deg) rotateY(180deg); } to { opacity: 1; transform: rotate(-4deg); } }
+.gn-co-recap { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; min-width: min(420px, 100%); }
+.gn-co-recap li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 18px; background: rgba(35, 84, 81, 0.07); text-align: start; }
+.gn-co-recap img { border-radius: 6px; }
+.gn-co-total { margin: 14px 0 22px; font-size: 22px; }
+.gn-co-total b { font-weight: 800; }
+
+@media (max-width: 860px) {
+  .gn-co-grid { grid-template-columns: 1fr; }
+  .gn-co-sum { position: static; order: -1; }
+}
+@media (max-width: 520px) { .gn-co-row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .gn-co-card { animation: none; transform: rotate(-4deg); } }

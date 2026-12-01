@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #FDFBEF; /* --gn-cream; tokens.css loads after this file */
+  color: #235451; /* --gn-green */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Keyboard focus: visible everywhere, never on mouse clicks. */
+:focus-visible {
+  outline: 3px solid #EC5D3D;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Reduced motion: collapse CSS animation and transition time. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+  }
+}

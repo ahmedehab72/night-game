@@ -1,0 +1,193 @@
+.gn-hall {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--gn-cream);
+  color: var(--gn-green);
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+  cursor: grab;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+.gn-hall.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.7s ease, visibility 0s;
+}
+.gn-hall.dragging { cursor: grabbing; }
+.gn-hall.hover-print { cursor: pointer; }
+
+.gn-hall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Top bar ---------- */
+.gn-hall-top {
+  position: absolute;
+  top: 16px;
+  inset-inline: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.gn-hall-top > * { pointer-events: auto; }
+.gn-hall-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-radius: var(--gn-radius-pill);
+  background: var(--gn-green);
+  color: var(--gn-cream);
+  font-size: 16px;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.gn-hall-exit:hover { background: var(--gn-green-deep); transform: translateY(-1px); }
+.gn-hall-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--gn-radius-pill);
+  background: rgba(253, 251, 239, 0.92);
+  border: 1px solid var(--gn-green-15);
+}
+.gn-hall-toggle button {
+  padding: 9px 20px;
+  border-radius: var(--gn-radius-pill);
+  font-size: 15px;
+  font-weight: 800;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gn-hall-toggle button.is-on { background: var(--gn-green); color: var(--gn-cream); }
+.gn-hall-toggle button:not(.is-on):hover { background: var(--gn-green-15); }
+
+/* ---------- Bottom bar ---------- */
+.gn-hall-bottom {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  pointer-events: none;
+}
+.gn-hall-bottom > * { pointer-events: auto; }
+
+.gn-hall-caption {
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 22em;
+  padding: 18px 26px 20px;
+  border-radius: var(--gn-radius-card);
+  background: rgba(253, 251, 239, 0.94);
+  box-shadow: 0 18px 50px rgba(24, 58, 56, 0.25);
+  animation: gn-hall-pop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes gn-hall-pop {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.gn-hall-kicker {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gn-orange-ink);
+}
+.gn-hall-name {
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 58px);
+  line-height: 1.05;
+  font-weight: 800;
+}
+.gn-hall-tag {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--gn-green-60);
+}
+
+.gn-hall-arrows {
+  display: flex;
+  gap: 10px;
+  /* Arrows point in physical directions, so keep them left/right regardless of RTL. */
+  direction: ltr;
+}
+.gn-hall-arrow {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(253, 251, 239, 0.94);
+  border: 1px solid var(--gn-green-15);
+  box-shadow: 0 8px 24px rgba(24, 58, 56, 0.18);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.gn-hall-arrow:hover { background: var(--gn-orange-ink); color: var(--gn-cream); transform: translateY(-2px); }
+
+.gn-hall-hint {
+  justify-self: end;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: rgba(253, 251, 239, 0.85);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: end;
+}
+.gn-hall-hint span:first-child { color: var(--gn-green); }
+.gn-hall-hint span:last-child { color: var(--gn-green-60); }
+
+/* ---------- Pill that follows the pointer ---------- */
+.gn-hall-pill {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  padding: 12px 22px;
+  border-radius: var(--gn-radius-pill);
+  /* Deep green + a cream ring: readable on orange, green and cream posters alike. */
+  background: var(--gn-green-deep);
+  color: var(--gn-cream);
+  box-shadow: 0 0 0 3px var(--gn-cream), 0 10px 24px rgba(24, 58, 56, 0.35);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.gn-hall-pill.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 720px) {
+  .gn-hall-bottom {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+  }
+  .gn-hall-caption { justify-self: stretch; max-width: none; padding: 14px 20px 16px; }
+  .gn-hall-arrows { order: 2; }
+  .gn-hall-hint { order: 3; justify-self: center; align-items: center; text-align: center; padding: 8px 14px; }
+}

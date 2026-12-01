@@ -1,0 +1,128 @@
+/* While the intro plays the page is locked and the header waits. The header keeps its layout so
+   the flying logo can land exactly on the real one; only the logo swaps instantly, the rest fades in. */
+html.gn-intro-lock { overflow: hidden !important; }
+html.gn-intro-lock .gn-nav { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.gn-intro-lock .gn-nav-links,
+html.gn-intro-lock .gn-nav-bag { opacity: 0; }
+html.gn-intro-lock .gn-nav-logo img { opacity: 0; }
+.gn-nav { transition: background 0.6s ease, border-color 0.6s ease; }
+.gn-nav-links { transition: opacity 0.6s ease 0.15s; }
+.gn-nav-bag { transition: transform 0.2s ease, opacity 0.6s ease 0.15s; }
+
+.gn-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+  color: var(--gn-green);
+}
+.gn-intro-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, var(--gn-cream) 55%, #f1e9d0 100%);
+}
+.gn-intro-stack { position: relative; display: grid; justify-items: center; gap: clamp(20px, 4vh, 36px); }
+.gn-intro-fly { width: min(74vw, 580px); will-change: transform; }
+
+.gn-intro-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 30px rgba(24, 58, 56, 0.28));
+  animation:
+    gn-intro-in 1s cubic-bezier(0.2, 1.35, 0.3, 1) both,
+    gn-intro-float 3.2s ease-in-out 1s infinite;
+}
+html.gn-booted .gn-intro-img { animation: gn-intro-float 3.2s ease-in-out infinite; } /* continue from the static splash, no re-entrance */
+@keyframes gn-intro-in {
+  0% { opacity: 0; transform: scale(0.5) rotate(-8deg) translateY(40px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes gn-intro-float {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-9px) rotate(0.6deg); }
+}
+
+/* A glint that sweeps across the logo's own shape. */
+.gn-intro-shine { position: relative; }
+.gn-intro-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%);
+  background-size: 250% 100%;
+  background-position: 140% 0;
+  -webkit-mask-image: var(--logo);
+  mask-image: var(--logo);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: gn-intro-shine 1.6s ease-in-out 1.1s infinite;
+}
+@keyframes gn-intro-shine {
+  0% { background-position: 140% 0; }
+  70%, 100% { background-position: -40% 0; }
+}
+
+.gn-intro-ui { display: grid; justify-items: center; gap: 12px; animation: gn-intro-ui 0.6s ease 0.5s both; }
+@keyframes gn-intro-ui { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.gn-intro-bar { width: min(260px, 58vw); height: 8px; border-radius: 4px; background: var(--gn-green-15); overflow: hidden; }
+.gn-intro-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gn-orange);
+  transform-origin: right; /* RTL: fills from the right */
+  animation: gn-intro-fill 1.4s cubic-bezier(0.4, 0.1, 0.3, 1) 0.1s both;
+}
+@keyframes gn-intro-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gn-intro-ui p { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.gn-intro-ui p span { display: inline-block; animation: gn-intro-dot 1.2s ease-in-out infinite; }
+.gn-intro-ui p span:nth-child(2) { animation-delay: 0.15s; }
+.gn-intro-ui p span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes gn-intro-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-intro-img, .gn-intro-shine::after, .gn-intro-bar i, .gn-intro-ui p span { animation: none; }
+  .gn-intro-bar i { transform: none; }
+}
+
+/* ---- extra life around the logo: pulsing glow + drifting card suits ---- */
+.gn-intro-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(110vw, 900px);
+  aspect-ratio: 1;
+  translate: -50% calc(-50% - 22px);
+  background: radial-gradient(circle, rgba(236, 93, 61, 0.32) 0%, rgba(236, 93, 61, 0.12) 38%, transparent 66%);
+  pointer-events: none;
+  animation: gn-intro-glow 2.2s ease-in-out infinite;
+}
+@keyframes gn-intro-glow { 0%, 100% { transform: scale(0.85); opacity: 0.7; } 50% { transform: scale(1.12); opacity: 1; } }
+.gn-intro-fx { position: absolute; inset: 0; pointer-events: none; }
+.gn-intro-fx span {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(50% + var(--y));
+  font-size: var(--size);
+  line-height: 1;
+  color: var(--gn-green);
+  opacity: 0;
+  animation: gn-intro-fx 3.2s ease-in-out var(--delay) infinite;
+}
+.gn-intro-fx span.is-orange { color: var(--gn-orange); }
+@keyframes gn-intro-fx {
+  0% { opacity: 0; transform: translateY(14px) scale(0.3) rotate(-30deg); }
+  25% { opacity: 0.85; transform: translateY(0) scale(1) rotate(0deg); }
+  70% { opacity: 0.85; transform: translateY(-16px) scale(1.05) rotate(14deg); }
+  100% { opacity: 0; transform: translateY(-34px) scale(0.6) rotate(40deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gn-intro-glow, .gn-intro-fx span { animation: none; }
+  .gn-intro-fx { display: none; }
+}

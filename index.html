@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FDFBEF" />
+    <title>ليلة لعب — متجر الألعاب الورقية</title>
+    <meta name="description" content="متجر ألعاب ورقية: أونو، سكرابل، كوتشينة وأكتر. اتفرّج على اللعبة، اتعلّم قواعدها، واشتريها." />
+    <meta property="og:title" content="ليلة لعب — متجر الألعاب الورقية" />
+    <meta property="og:description" content="متجر ألعاب ورقية: أونو، سكرابل، كوتشينة وأكتر. اتفرّج على اللعبة، اتعلّم قواعدها، واشتريها." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <img rel="icon" href="/src/assets/night-game-logo.webp" type="image/x-icon" />
+    <style>
+      /* Boot splash. Same logo size/position as the intro and the table loader, so the hand-off is seamless. */
+      html { background: #FDFBEF; }
+      #boot {
+        position: fixed; inset: 0; z-index: 300;
+        display: grid; place-content: center; justify-items: center; gap: clamp(20px, 4vh, 36px);
+        background: radial-gradient(circle at 50% 42%, #ffffff 0%, #FDFBEF 55%, #f1e9d0 100%);
+        transition: opacity 0.35s ease;
+      }
+      #boot.is-out { opacity: 0; pointer-events: none; }
+      #boot img { width: min(74vw, 580px); height: auto; filter: drop-shadow(0 22px 30px rgba(24, 58, 56, 0.28)); }
+      #boot i { display: block; height: 46px; }
+    </style>
+    <script>document.documentElement.classList.add('gn-booted');</script>
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true"><img src="/brand/logo.webp" alt="" width="1262" height="641" fetchpriority="high" /><i></i></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
