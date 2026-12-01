@@ -64,7 +64,9 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
   visibility: hidden;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero ----------
+   Two moods, set on .gn-root[data-mood]: "dark" = night, only the pendant lamp is on (default);
+   "light" = day, the cream room. The 3D scene follows the same switch. */
 .gn-hero {
   position: relative;
   z-index: 1;
@@ -73,8 +75,11 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
   padding-inline: 24px;
   display: flex;
   justify-content: center;
+  pointer-events: none; /* let the pointer reach the 3D table (game boxes) */
+  overflow-x: clip; /* headline words start their deal-in off to the side */
 }
 .gn-hero-copy {
+  pointer-events: auto;
   margin-top: clamp(84px, 13vh, 150px);
   text-align: center;
   display: flex;
@@ -87,30 +92,34 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
 }
 .gn-kicker {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--gn-orange-ink);
+  transition: color 0.6s ease;
 }
 .gn-h1 {
   margin: 0;
-  font-size: clamp(64px, 12vw, 168px);
-  line-height: 0.95;
+  font-size: clamp(52px, 8.4vw, 118px);
+  line-height: 1.02;
   font-weight: 800;
   color: var(--gn-green);
+  transition: color 0.6s ease;
+  perspective: 900px;
 }
-.gn-h1 span {
-  color: var(--gn-orange);
-}
+.gn-h1-w { display: inline-block; margin-inline-end: 0.22em; }
+.gn-h1-w:last-child { margin-inline-end: 0; }
+.gn-h1-w.is-accent { color: var(--gn-orange); }
 .gn-lead {
   margin: 0;
-  font-size: clamp(17px, 2vw, 24px);
+  font-size: clamp(17px, 1.8vw, 22px);
   font-weight: 500;
-  max-width: 28em;
+  max-width: 30em;
   color: var(--gn-green-60);
+  transition: color 0.6s ease;
 }
+.gn-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
 .gn-cta {
-  margin-top: 10px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -126,6 +135,182 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
   background: var(--gn-orange-ink-hover);
   transform: translateY(-2px);
 }
+.gn-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 26px;
+  border-radius: var(--gn-radius-pill);
+  border: 2px solid currentColor;
+  color: var(--gn-green);
+  font-size: 18px;
+  font-weight: 700;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.gn-cta-ghost:hover { transform: translateY(-2px); background: rgba(35, 84, 81, 0.08); }
+.gn-root[data-mood='light'] .gn-cta-ghost { background: rgba(253, 251, 239, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* night colours */
+.gn-root[data-mood='dark'] .gn-kicker { color: var(--gn-orange-light); }
+.gn-root[data-mood='dark'] .gn-h1 { color: var(--gn-cream); text-shadow: 0 6px 40px rgba(0, 0, 0, 0.35); }
+.gn-root[data-mood='dark'] .gn-lead { color: rgba(253, 251, 239, 0.88); }
+.gn-root[data-mood='dark'] .gn-cta-ghost { color: var(--gn-cream); background: rgba(15, 36, 34, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.gn-root[data-mood='dark'] .gn-cta-ghost:hover { background: rgba(253, 251, 239, 0.1); }
+
+/* headline words are dealt in like cards (they wait while the logo intro is on screen) */
+.gn-h1-w {
+  transform-origin: 50% 120%;
+  animation: gn-deal-word 0.85s cubic-bezier(0.2, 1.25, 0.3, 1) both;
+  animation-delay: calc(0.15s + var(--i) * 0.13s);
+}
+@keyframes gn-deal-word {
+  from { opacity: 0; transform: translate(-26vw, 34vh) rotate(-32deg) rotateY(75deg) scale(0.45); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.gn-hero-in { animation: gn-hero-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.15s + var(--i) * 0.13s); }
+@keyframes gn-hero-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+html.gn-intro-lock .gn-h1-w,
+html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
+
+
+/* ---------- The pendant lamp ---------- */
+.gn-lamp {
+  --lamp-x: 50%;
+  position: absolute;
+  top: 0;
+  left: var(--lamp-x);
+  width: 160px;
+  margin-left: -80px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: calc(1 - var(--s) * 6);
+}
+.gn-lamp-rod { position: absolute; left: 50%; top: 0; width: 3px; height: 92px; translate: -50% 0; background: #2d3836; }
+.gn-lamp-body { position: absolute; left: 0; top: 92px; width: 160px; transform-origin: 50% -92px; }
+.gn-lamp-body.is-swing { animation: gn-lamp-swing 1.8s cubic-bezier(0.3, 0.6, 0.4, 1); }
+@keyframes gn-lamp-swing {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(5deg); }
+  40% { transform: rotate(-3.2deg); }
+  62% { transform: rotate(1.8deg); }
+  82% { transform: rotate(-0.8deg); }
+  100% { transform: rotate(0deg); }
+}
+.gn-lamp-shade { position: relative; z-index: 1; display: block; width: 160px; height: 92px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.3)); }
+.gn-lamp-inner { fill: #33403e; transition: fill 0.4s ease; }
+.gn-lamp-bulb {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 76px;
+  width: 60px;
+  height: 24px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffbe9, #ffd690 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.gn-lamp-beam {
+  position: absolute;
+  left: 50%;
+  top: 82px;
+  width: min(820px, 78vw);
+  height: calc(100svh - 190px);
+  translate: -50% 0;
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(255, 214, 150, 0.32), rgba(255, 214, 150, 0.1) 55%, transparent 92%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.gn-lamp.is-dark .gn-lamp-inner { fill: #ffe6b5; }
+.gn-lamp.is-dark .gn-lamp-bulb { opacity: 1; animation: gn-lamp-flicker 0.5s steps(1) both; }
+.gn-lamp.is-dark .gn-lamp-beam { opacity: 1; animation: gn-lamp-flicker 0.5s steps(1) both; }
+@keyframes gn-lamp-flicker {
+  0% { opacity: 0.2; } 20% { opacity: 1; } 35% { opacity: 0.25; } 50% { opacity: 1; } 65% { opacity: 0.6; } 100% { opacity: 1; }
+}
+
+/* the pull cord (a real button: drag it down, or click / Enter) */
+.gn-lamp-cord {
+  position: absolute;
+  z-index: 2;
+  top: 70px;
+  left: calc(50% + 52px);
+  width: 34px;
+  height: 160px;
+  margin-left: -17px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.gn-lamp-cord.is-drag { cursor: grabbing; }
+.gn-lamp-cord i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: calc(112px + var(--pull, 0px));
+  translate: -50% 0;
+  background: #3b3228;
+  transition: height 0.45s cubic-bezier(0.3, 1.7, 0.4, 1);
+}
+.gn-lamp-cord b {
+  position: absolute;
+  left: 50%;
+  top: calc(110px + var(--pull, 0px));
+  width: 16px;
+  height: 24px;
+  translate: -50% 0;
+  border-radius: 7px 7px 10px 10px;
+  background: linear-gradient(#e6c784, #a8823d);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: top 0.45s cubic-bezier(0.3, 1.7, 0.4, 1), transform 0.2s ease;
+}
+.gn-lamp-cord.is-drag i, .gn-lamp-cord.is-drag b { transition: none; }
+.gn-lamp-cord:hover b { transform: scale(1.12); }
+.gn-lamp-cord:focus-visible { outline: none; }
+.gn-lamp-cord:focus-visible b { outline: 3px solid var(--gn-orange); outline-offset: 3px; }
+.gn-lamp-hint {
+  position: absolute;
+  top: 116px;
+  inset-inline-end: 26px; /* to the left of the knob in RTL */
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: var(--gn-radius-pill);
+  background: var(--gn-cream);
+  color: var(--gn-green);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: gn-lamp-hint 2.4s ease-in-out 2.5s infinite;
+}
+@keyframes gn-lamp-hint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* hovered game box label */
+.gn-box-tip {
+  position: fixed;
+  z-index: 15;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  padding: 8px 14px;
+  margin: -64px 0 0 0;
+  translate: -50% 0;
+  border-radius: 14px;
+  background: var(--gn-green-deep);
+  color: var(--gn-cream);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.gn-box-tip.is-on { opacity: 1; }
+.gn-box-tip b { font-size: 17px; font-weight: 800; }
+.gn-box-tip small { font-size: 12px; opacity: 0.85; }
+
 .gn-scroll-hint {
   position: absolute;
   bottom: 28px;
@@ -152,6 +337,24 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
   0% { transform: scaleY(0); }
   60% { transform: scaleY(1); }
   100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* The headline is centred on every screen, so the lamp hangs centred just above it:
+   a shorter rod and cord, slightly smaller, and the copy starts below the knob. */
+.gn-lamp { left: 50%; scale: 0.86; transform-origin: 50% 0; }
+.gn-lamp-rod { height: 70px; }
+.gn-lamp-body { top: 70px; transform-origin: 50% -70px; }
+.gn-lamp-cord { height: 120px; }
+.gn-lamp-cord i { height: calc(70px + var(--pull, 0px)); }
+.gn-lamp-cord b { top: calc(68px + var(--pull, 0px)); }
+.gn-lamp-hint { top: 72px; }
+.gn-hero-copy { margin-top: clamp(230px, 30vh, 280px); }
+@media (max-width: 899px) {
+  .gn-lamp { scale: 0.78; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-h1-w, .gn-hero-in, .gn-lamp-body.is-swing, .gn-lamp-bulb, .gn-lamp-beam, .gn-lamp-hint { animation: none !important; }
 }
 
 /* ---------- Deal ---------- */

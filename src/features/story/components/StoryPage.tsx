@@ -1,18 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../story.css';
-import type { StoryScene } from '../lib/storyScene';
+import type { Mood, StoryScene } from '../lib/storyScene';
+import Lamp from './Lamp';
+import { GAMES } from '../../../shared/data/games';
 import HallOverlay from '../../hall/components/HallOverlay';
 import ShopSections from '../../shop/components/ShopSections';
 import SiteFooter from '../../nav/components/SiteFooter';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const MOOD_KEY = 'gn-mood';
+const readMood = (): Mood => {
+  try {
+    return localStorage.getItem(MOOD_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+};
+// Headline words, dealt in one by one like cards; the third one is the accent.
+const HEADLINE = ['الألعاب', 'اللي', 'بتلمّ', 'الناس'];
 
 export default function StoryPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<StoryScene | null>(null);
   const navigate = useNavigate();
+  // Night (lamp on, dark room) is the default; the lamp's pull cord switches to day. Remembered.
+  const [mood, setMood] = useState<Mood>(readMood);
+  const moodRef = useRef(mood);
+  const lampRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   // The table canvas only needs to draw while the hero/deal chapters are on screen.
   const hallOpenRef = useRef(false);
   const pastStoryRef = useRef(false);
@@ -49,6 +66,19 @@ export default function StoryPage() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       sceneRef.current = createStoryScene(canvas, {
         reducedMotion: reduced,
+        mood: moodRef.current,
+        games: GAMES.map((g) => ({ slug: g.slug, imageUrl: g.imageUrl, accent: g.accent })),
+        onTableX: (x) => lampRef.current?.style.setProperty('--lamp-x', `${x}px`),
+        onOpenGame: (slug) => navigate(`/game/${slug}`),
+        onHoverGame: (slug, x, y) => {
+          const tip = tipRef.current;
+          if (!tip) return;
+          const g = slug ? GAMES.find((gg) => gg.slug === slug) : null;
+          tip.classList.toggle('is-on', Boolean(g));
+          if (!g) return;
+          tip.querySelector('b')!.textContent = g.nameAr;
+          tip.style.transform = `translate(${x}px, ${y}px)`;
+        },
         onReady: () => {
           root.classList.add('is-ready');
           // The intro loader waits for this before flying the logo into the header.
@@ -94,6 +124,18 @@ export default function StoryPage() {
     };
   }, []);
 
+  // Mood: tell the 3D scene, tag the page for the CSS, remember it.
+  useEffect(() => {
+    moodRef.current = mood;
+    sceneRef.current?.setMood(mood);
+    rootRef.current?.setAttribute('data-mood', mood);
+    try {
+      localStorage.setItem(MOOD_KEY, mood);
+    } catch {
+      /* ignore */
+    }
+  }, [mood]);
+
   // The nav links to /#hall; honour it when the visitor is already on this page.
   useEffect(() => {
     const onHash = () => {
@@ -115,26 +157,40 @@ export default function StoryPage() {
   }, [hallOpen]);
 
   return (
-    <main id="main" className="gn-root" ref={rootRef}>
+    <main id="main" className="gn-root" ref={rootRef} data-mood={mood}>
       <canvas className="gn-canvas" ref={canvasRef} aria-hidden="true" />
       <div className="gn-loader" aria-hidden="true">
         <img src="/brand/logo.webp" alt="" width={1262} height={641} />
       </div>
 
       <section className="gn-hero" id="top">
+        <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
         <div className="gn-hero-copy">
-          <p className="gn-kicker">متجر ألعاب ورقية</p>
-          <h1 className="gn-h1">
-            ليلة <span>لعب</span>
+          <p className="gn-kicker gn-hero-in" style={{ ['--i' as string]: 0 }}>Game Night · متجر ألعاب ورقية</p>
+          <h1 className="gn-h1" aria-label={HEADLINE.join(' ')}>
+            {HEADLINE.map((w, i) => (
+              <span key={w} className={`gn-h1-w${i === 2 ? ' is-accent' : ''}`} style={{ ['--i' as string]: i }} aria-hidden="true">
+                {w}
+              </span>
+            ))}
           </h1>
-          <p className="gn-lead">اقعد، وزّع، والعب. كل لعبة هنا بتحكي ليلة.</p>
-          <a className="gn-cta" href="#deal">
-            ابدأ الليلة
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <polyline points="6 13 12 19 18 13" />
-            </svg>
-          </a>
+          <p className="gn-lead gn-hero-in" style={{ ['--i' as string]: 5 }}>
+            أونو، كوتشينة، سكرابل وأكتر. كل لعبة بشرحها، ومن الترابيزة لحد بيتك.
+          </p>
+          <div className="gn-hero-ctas gn-hero-in" style={{ ['--i' as string]: 6 }}>
+            <a className="gn-cta" href="#deal">
+              ابدأ الليلة
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <polyline points="6 13 12 19 18 13" />
+              </svg>
+            </a>
+            <a className="gn-cta-ghost" href="#collection">شوف الألعاب</a>
+          </div>
+        </div>
+        <div className="gn-box-tip" ref={tipRef} aria-hidden="true">
+          <b />
+          <small>اضغط تفتحها</small>
         </div>
         <div className="gn-scroll-hint" aria-hidden="true">
           <span>اسحب لتحت</span>

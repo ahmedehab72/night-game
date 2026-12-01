@@ -13,8 +13,6 @@ export interface Game {
   /** وصف قصير للكارت وصفحة اللعبة */
   desc: string;
   players: { min: number; max: number };
-  /** أنسب عدد لاعبين للعبة (تقدير تحريري، عدّله لو رأيك مختلف). بيظهر في شارة "أنسب لـN". */
-  bestPlayers: [number, number];
   /** مدة الجولة بالدقايق */
   minutes: { min: number; max: number };
   /** أقل سن */
@@ -48,7 +46,6 @@ const inputs: GameInput[] = [
     tagline: 'خلّص كروتك قبل الكل، ولا تنسى تقول "أونو!"',
     desc: 'لعبة كروت ملوّنة سريعة تتلعب في دقايق. اللي يخلّص كروته الأول هو اللي بيكسب الجولة.',
     players: { min: 2, max: 10 },
-    bestPlayers: [3, 6],
     minutes: { min: 15, max: 30 },
     age: 7,
     price: 250,
@@ -86,7 +83,6 @@ const inputs: GameInput[] = [
     tagline: 'كوّن كلمات وخد أعلى نقط',
     desc: 'لعبة كلمات على لوحة. تركّب حروفك في كلمات متقاطعة وتجمّع نقط حسب قيمة كل حرف ومكانه.',
     players: { min: 2, max: 4 },
-    bestPlayers: [2, 3],
     minutes: { min: 45, max: 90 },
     age: 10,
     price: 450,
@@ -124,7 +120,6 @@ const inputs: GameInput[] = [
     tagline: 'بسته واحدة وألف لعبة',
     desc: 'بسته كوتشينة كلاسيكية 52 ورقة. تلعب بيها هاند وبصرة وتريكس وأي لعبة تعرفها.',
     players: { min: 2, max: 8 },
-    bestPlayers: [2, 5],
     minutes: { min: 10, max: 60 },
     age: 6,
     price: 60,
@@ -158,7 +153,6 @@ const inputs: GameInput[] = [
     tagline: 'طابق الأرقام وخلّص قطعك',
     desc: 'لعبة قطع كلاسيكية تتلعب بالتطابق. بسيطة ومناسبة للقعدات الطويلة.',
     players: { min: 2, max: 4 },
-    bestPlayers: [2, 4],
     minutes: { min: 20, max: 40 },
     age: 6,
     price: 180,
@@ -192,7 +186,6 @@ const inputs: GameInput[] = [
     tagline: 'لاقي الرمز المشترك قبل الكل',
     desc: 'كروت دايرية عليها رموز. كل كارتين بيشتركوا في رمز واحد بالظبط، وإنت لازم تلاقيه الأول.',
     players: { min: 2, max: 8 },
-    bestPlayers: [3, 6],
     minutes: { min: 10, max: 15 },
     age: 6,
     price: 220,
@@ -222,7 +215,6 @@ const inputs: GameInput[] = [
     tagline: 'اسحب كارت... وادعي إنه مش قطة',
     desc: 'لعبة حظ وخداع. كل دور بتسحب كارت، ولو طلع قطة متفجرة تخرج من اللعبة إلا لو معاك كارت إبطال.',
     players: { min: 2, max: 5 },
-    bestPlayers: [3, 5],
     minutes: { min: 15, max: 15 },
     age: 7,
     price: 350,
@@ -260,7 +252,6 @@ const inputs: GameInput[] = [
     tagline: 'وصّف الكلمة من غير ما تقول الممنوعات',
     desc: 'لعبة فرق. فريقك لازم يخمّن الكلمة من وصفك، وانت ممنوع تقول الكلمات المكتوبة تحتها.',
     players: { min: 4, max: 10 },
-    bestPlayers: [6, 8],
     minutes: { min: 30, max: 60 },
     age: 12,
     price: 300,
@@ -294,7 +285,6 @@ const inputs: GameInput[] = [
     tagline: 'اجمع 3 مجموعات قبل ما حد يسرقها منك',
     desc: 'نسخة كروت سريعة من مونوبولي. تجمّع عقارات، وتاخد إيجارات، وتستخدم كروت الأكشن تقلب بيها اللعب.',
     players: { min: 2, max: 5 },
-    bestPlayers: [3, 4],
     minutes: { min: 15, max: 20 },
     age: 8,
     price: 200,

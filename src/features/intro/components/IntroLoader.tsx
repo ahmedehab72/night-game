@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '../intro.css';
 
-const MIN_MS = 500; // the logo stays at least this long (1.5 s)
+const MIN_MS = 1500; // the logo stays at least this long (1.5 s)
 const MAX_MS = 7000; // ...and never waits for the page longer than this
 const LOGO = '/brand/logo.webp';
 
