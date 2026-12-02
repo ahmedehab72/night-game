@@ -22,6 +22,8 @@ export default function HallHero() {
   const progress = useRef(0);
   const navigate = useNavigate();
   const [current, setCurrent] = useState(3);
+  // Looking straight at one poster (after a click): the floor name steps aside, the wall label is right there.
+  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.add('gn-page');
@@ -60,7 +62,7 @@ export default function HallHero() {
         pill: pillRef.current!,
         embedded: true,
         onReady: markReady,
-        onModeChange: () => undefined,
+        onModeChange: (m) => setFocused(m === 'focus'),
         onCurrentGame: setCurrent,
         onOpenGame: (slug) => navigate(`/game/${slug}`),
         onExit: () => undefined,
@@ -96,7 +98,7 @@ export default function HallHero() {
         <div className="gn-hh-veil" aria-hidden="true" />
 
         <div className="gn-hh-title">
-          <span className="gn-hh-kicker">Game Night</span>
+          <span className="gn-hh-kicker">ليلة لعب</span>
           <h1>قاعة الألعاب</h1>
           <p>٨ ألعاب معلّقة على الحيطان. اسكرول وتمشّى بينهم، ودوس على أي لعبة تفتحها.</p>
         </div>
@@ -107,7 +109,7 @@ export default function HallHero() {
         </div>
 
         {/* Just the name of the game in front of you, big, on the floor. Nothing else. */}
-        <p className="gn-hh-name" aria-live="polite">
+        <p className={`gn-hh-name${focused ? ' is-focus' : ''}`} aria-live="polite">
           <span key={g.slug}>{g.nameAr}</span>
         </p>
 

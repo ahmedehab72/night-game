@@ -521,6 +521,11 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     sceneDirty = true;
   }
 
+  // Embedded mode: where the page scroll currently wants the camera (so stepping back returns to it).
+  let walkP = 0;
+  let walkSlots = 1;
+  const embeddedWalkTh = () => walkOffset() - Math.min(1, Math.max(0, walkP)) * walkSlots * STEP;
+
   function stepBackToWalk() {
     if (mode !== 'focus') return false;
     intro = null;
@@ -528,7 +533,8 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     hoveringFocused = false;
     pill.classList.remove('visible');
     setMode('walk');
-    walkTargetTh = pose.th + walkOffset();
+    // overlay: continue from here; embedded: go back to where the scroll says we are
+    walkTargetTh = opts.embedded ? nearestAngleCopy(embeddedWalkTh(), pose.th) : pose.th + walkOffset();
     const to: Pose = { th: walkTargetTh, ...walkParams() };
     if (isReducedMotion()) {
       Object.assign(pose, to);
@@ -678,20 +684,29 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     const onUi = (e.target as HTMLElement).closest?.('button, a');
     const hit = onUi ? null : raycast(e.clientX, e.clientY);
     host.classList.toggle('hover-print', Boolean(hit));
-    if (hit) {
-      pill.style.left = `${e.clientX}px`;
-      pill.style.top = `${e.clientY}px`;
-      pill.classList.add('visible');
-    } else pill.classList.remove('visible');
+    hoveringFocused = Boolean(mode === 'focus' && focused && hit && hit === focused);
+    updatePill();
   };
   const onEmbeddedClick = (e: MouseEvent) => {
     if (!active || (e.target as HTMLElement).closest?.('button, a')) return;
     const hit = raycast(e.clientX, e.clientY);
-    if (hit) opts.onOpenGame(games[hit.gameIndex].slug);
+    if (mode === 'focus') {
+      if (hit && focused && hit === focused) opts.onOpenGame(games[focused.gameIndex].slug);
+      else if (hit) focusOn(hit);
+      else stepBackToWalk();
+    } else if (hit) {
+      focusOn(hit);
+    }
+  };
+  const onEmbeddedKey = (e: KeyboardEvent) => {
+    if (!active) return;
+    if (e.key === 'Escape') stepBackToWalk();
+    else if (e.key === 'Enter' && mode === 'focus' && focused) opts.onOpenGame(games[focused.gameIndex].slug);
   };
   if (embedded) {
     host.addEventListener('click', onEmbeddedClick);
     window.addEventListener('pointermove', onEmbeddedMove, { passive: true });
+    window.addEventListener('keydown', onEmbeddedKey);
   } else {
     host.addEventListener('wheel', onWheel, { passive: false });
     host.addEventListener('pointerdown', onPointerDown);
@@ -848,6 +863,13 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
   }
 
   function setWalk(p: number, slots: number) {
+    const moved = Math.abs(p - walkP) > 0.0015;
+    walkP = p;
+    walkSlots = slots;
+    if (mode === 'focus') {
+      if (moved) stepBackToWalk();
+      return;
+    }
     if (mode !== 'walk') return;
     // Forward along the passage = decreasing angle (same direction as scrolling the overlay).
     walkTargetTh = walkOffset() - Math.min(1, Math.max(0, p)) * slots * STEP;
@@ -870,6 +892,7 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     window.removeEventListener('keydown', onKey);
     host.removeEventListener('click', onEmbeddedClick);
     window.removeEventListener('pointermove', onEmbeddedMove);
+    window.removeEventListener('keydown', onEmbeddedKey);
     window.removeEventListener('resize', onResize);
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
