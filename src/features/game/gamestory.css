@@ -1,0 +1,109 @@
+/* ============ One continuous story: the box opens, moves beside the table, its cards land on it ============ */
+.gn-gs {
+  --pp: 0;
+  position: relative;
+  /* one screen to arrive, then ~2.8 screens for the box, plus half a screen per rule */
+  height: calc(100svh + 280vh + var(--n, 4) * 50vh);
+  background: var(--gn-cream);
+  color: var(--gn-green);
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+}
+.gn-gs button, .gn-gs a { font-family: inherit !important; }
+.gn-gs-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* accent colour layer (fades out) */
+.gn-gs-bg { position: absolute; inset: 0; background: var(--gn-orange-ink); }
+.gn-gs[data-accent='green'] .gn-gs-bg { background: var(--gn-green); }
+.gn-gs[data-accent='cream'] .gn-gs-bg { background: var(--gn-cream); }
+
+/* the 3D table */
+.gn-gs-table {
+  position: absolute;
+  left: 27%;
+  top: 53%;
+  width: min(48vw, 90vh);
+  aspect-ratio: 1.1 / 1;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the one box */
+.gn-gs-box { position: absolute; left: 0; top: 0; z-index: 2; will-change: transform; pointer-events: none; transform-origin: 0 0; }
+.gn-gs-box .gb { --w: clamp(210px, 25vw, 330px); }
+.gb.is-story { height: calc(var(--w) * 1.8); }
+.gb.is-story .gb-tilt { top: calc(var(--w) * 0.62); }
+
+/* cards on their way from the box to the table */
+.gn-gs-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  aspect-ratio: 5 / 7;
+  border-radius: 8px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 3px #fdfbef, 0 10px 22px rgba(24, 58, 56, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.gn-gs-fly::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56%; height: 44%; translate: -50% -50%; rotate: 28deg; border-radius: 50%; background: #fdfbef; opacity: 0.92; }
+
+/* ---------- text layers: stacked in one grid cell, one visible at a time ---------- */
+.gn-gs-copy {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: clamp(24px, 6vw, 110px);
+  width: min(46vw, 560px);
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+}
+.gn-gs-layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+.gn-gs[data-phase='hero'] .gn-gs-hero,
+.gn-gs[data-phase='box'] .gn-gs-contents,
+.gn-gs[data-phase='play'] .gn-gs-play { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.45s ease 0.1s, transform 0.45s ease 0.1s; }
+
+/* hero colours (same as before: cream on the accent, per game) */
+.gn-gs-hero { --fg: var(--gn-cream); --btn: var(--gn-green-deep); --btn-fg: var(--gn-cream); color: var(--fg); }
+.gn-gs[data-accent='green'] .gn-gs-hero { --btn: var(--gn-orange-ink); }
+.gn-gs[data-accent='cream'] .gn-gs-hero { --fg: var(--gn-green); --btn: var(--gn-orange-ink); }
+.gn-gs-hero .gn-g-name { font-size: clamp(60px, 9.5vw, 138px); }
+.gn-gs-hero .gn-g-back { color: var(--fg); }
+
+.gn-gs-contents .gn-g-h2, .gn-gs-play .gn-g-h2 { margin: 0; font-size: clamp(36px, 5vw, 64px); }
+.gn-gs-contents .gn-g-pills { margin-top: 12px; }
+.gn-gs-facts { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.gn-gs-facts li { padding: 8px 16px; border-radius: var(--gn-radius-pill); background: var(--gn-green); color: var(--gn-cream); font-size: 15px; font-weight: 600; }
+.gn-gs-facts b { font-size: 18px; font-weight: 800; }
+
+/* ---------- phones: the picture on top, the words underneath ---------- */
+@media (max-width: 899px) {
+  .gn-gs-table { left: 50%; top: 31%; width: min(96vw, 42vh); }
+  .gn-gs-box .gb { --w: min(50vw, 210px); }
+  .gn-gs-copy { top: 50%; bottom: 0; inset-inline: 18px; width: auto; align-items: start; padding-top: 6px; }
+  .gn-gs-layer { gap: 8px; }
+  .gn-gs-hero .gn-g-name { font-size: clamp(48px, 15vw, 76px); }
+  .gn-gs-hero .gn-g-desc { display: none; }
+  .gn-gs-hero .gn-g-back { align-self: flex-start; }
+  .gn-gs-contents .gn-g-h2 { font-size: clamp(30px, 8vw, 40px); }
+  .gn-gs-contents .gn-g-pills { gap: 6px; margin-top: 4px; }
+  .gn-gs-contents .gn-g-pills li { padding: 8px 14px; font-size: 15px; }
+  .gn-gs-play .gn-g-h2, .gn-gs-play .gn-g-kicker { display: none; }
+  .gn-gs-facts li { padding: 6px 12px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gn-gs-layer { transition: none; }
+}
