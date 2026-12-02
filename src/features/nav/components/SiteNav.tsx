@@ -4,7 +4,7 @@ import { bagCount, bagDrawer, useBag } from '../../../shared/lib/bagStore';
 
 // Absolute hashes: the same links work from the home page and from game pages.
 const LINKS = [
-  { href: '/#hall', label: 'القاعة' },
+  { href: '/#top', label: 'القاعة' },
   { href: '/#collection', label: 'الألعاب' },
   { href: '/bundles', label: 'الباقات' },
   { href: '/rules', label: 'القواعد' },

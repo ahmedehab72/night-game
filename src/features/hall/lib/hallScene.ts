@@ -47,6 +47,13 @@ export interface HallOptions {
   host: HTMLElement;
   /** Floating "open" pill that follows the pointer while hovering the focused poster. */
   pill: HTMLElement;
+  /**
+   * Embedded in the page (not a fullscreen overlay): no wheel/drag/keys of its own. The page scroll drives the
+   * walk through setWalk(), and clicking a poster opens that game straight away.
+   */
+  embedded?: boolean;
+  /** Called once every poster image has loaded (or failed). */
+  onReady?(): void;
   onModeChange(mode: 'walk' | 'focus'): void;
   /** The game currently in front of the visitor (focused, or nearest while walking). */
   onCurrentGame(gameIndex: number): void;
@@ -61,6 +68,8 @@ export interface HallScene {
   stepSlot(dir: 1 | -1): void;
   /** Move in front of this game (used when coming back from a game page). */
   focusGame(gameIndex: number): void;
+  /** Embedded mode: p (0..1) is how far along the passage to be, over `slots` poster-widths. */
+  setWalk(p: number, slots: number): void;
   dispose(): void;
 }
 
@@ -250,12 +259,18 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
 
   // One poster material per game, filled in as images arrive.
   const posterMats = games.map(() => track(new THREE.MeshBasicMaterial({ color: '#EFE6CF' })));
+  let pendingPosters = games.length;
+  const posterDone = () => {
+    pendingPosters -= 1;
+    if (pendingPosters === 0) opts.onReady?.();
+  };
   games.forEach((g, i) => {
     textureLoader.load(g.imageUrl, (tex) => {
       if (disposed) {
         tex.dispose();
         return;
       }
+      posterDone();
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = maxAniso;
       posterMats[i].map = tex;
@@ -263,7 +278,7 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
       posterMats[i].needsUpdate = true;
       disposables.push(tex);
       sceneDirty = true;
-    });
+    }, undefined, posterDone);
   });
 
   // Wall labels (Arabic name, English name, players · minutes). Two colourways:
@@ -654,11 +669,36 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     }
   };
 
-  host.addEventListener('wheel', onWheel, { passive: false });
-  host.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('keydown', onKey);
+  // Embedded: hover shows the "open" pill and a click opens the game. Scrolling stays the page's own.
+  const embedded = Boolean(opts.embedded);
+  const onEmbeddedMove = (e: PointerEvent) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    if (!active) return;
+    const onUi = (e.target as HTMLElement).closest?.('button, a');
+    const hit = onUi ? null : raycast(e.clientX, e.clientY);
+    host.classList.toggle('hover-print', Boolean(hit));
+    if (hit) {
+      pill.style.left = `${e.clientX}px`;
+      pill.style.top = `${e.clientY}px`;
+      pill.classList.add('visible');
+    } else pill.classList.remove('visible');
+  };
+  const onEmbeddedClick = (e: MouseEvent) => {
+    if (!active || (e.target as HTMLElement).closest?.('button, a')) return;
+    const hit = raycast(e.clientX, e.clientY);
+    if (hit) opts.onOpenGame(games[hit.gameIndex].slug);
+  };
+  if (embedded) {
+    host.addEventListener('click', onEmbeddedClick);
+    window.addEventListener('pointermove', onEmbeddedMove, { passive: true });
+  } else {
+    host.addEventListener('wheel', onWheel, { passive: false });
+    host.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('keydown', onKey);
+  }
 
   // ---------- Resize ----------
   const onResize = () => {
@@ -754,6 +794,11 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     active = true;
     last = performance.now();
     onResize();
+    if (embedded) {
+      // Keep wherever the scroll put us; just make sure a frame is drawn.
+      sceneDirty = true;
+      return;
+    }
     // Always start walking, a little way into the passage.
     focused = null;
     hoveringFocused = false;
@@ -802,6 +847,18 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     if (best) focusOn(best);
   }
 
+  function setWalk(p: number, slots: number) {
+    if (mode !== 'walk') return;
+    // Forward along the passage = decreasing angle (same direction as scrolling the overlay).
+    walkTargetTh = walkOffset() - Math.min(1, Math.max(0, p)) * slots * STEP;
+    intro = null;
+    if (isReducedMotion()) {
+      pose.th = walkTargetTh;
+      applyPose(pose);
+    }
+    sceneDirty = true;
+  }
+
   function dispose() {
     disposed = true;
     active = false;
@@ -811,6 +868,8 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('keydown', onKey);
+    host.removeEventListener('click', onEmbeddedClick);
+    window.removeEventListener('pointermove', onEmbeddedMove);
     window.removeEventListener('resize', onResize);
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -822,5 +881,5 @@ export function createHallScene(canvas: HTMLCanvasElement, opts: HallOptions): H
     disposables.forEach((d) => d.dispose());
   }
 
-  return { enter, exit, stepSlot, focusGame, dispose };
+  return { enter, exit, stepSlot, focusGame, setWalk, dispose };
 }

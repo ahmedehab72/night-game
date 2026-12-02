@@ -332,7 +332,7 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
       }
     }
 
-    if (mixer && duration > 0) scrub(clamp01((current - 0.2) / 0.6) * duration);
+    if (mixer && duration > 0) scrub(clamp01((current - 0.1) / 0.6) * duration);
     renderer.render(scene, camera);
   };
   frame();

@@ -74,7 +74,7 @@ export default function BagDrawer() {
           <div className="gn-bag-empty">
             <p>السلة فاضية.</p>
             <p>اتمشّى في القاعة واختار لعبة ليلتك.</p>
-            <a href="/#hall" className="gn-bag-btn" onClick={bagDrawer.close} tabIndex={open ? 0 : -1}>ادخل القاعة</a>
+            <a href="/#top" className="gn-bag-btn" onClick={bagDrawer.close} tabIndex={open ? 0 : -1}>ادخل القاعة</a>
           </div>
         ) : (
           <>

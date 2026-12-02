@@ -1,3 +1,8 @@
+/**
+ * KEPT FOR REUSE, NOT RENDERED right now.
+ * The old home page: night/day hero (lamp + game boxes on the 3D table) and the card-dealing chapter.
+ * The home page now opens on the game hall instead (see features/hall/components/HallHero.tsx).
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../story.css';
@@ -163,43 +168,49 @@ export default function StoryPage() {
         <img src="/brand/logo.webp" alt="" width={1262} height={641} />
       </div>
 
-      <section className="gn-hero" id="top">
-        <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
-        <div className="gn-hero-copy">
-          <p className="gn-kicker gn-hero-in" style={{ ['--i' as string]: 0 }}>Game Night · متجر ألعاب ورقية</p>
-          <h1 className="gn-h1" aria-label={HEADLINE.join(' ')}>
-            {HEADLINE.map((w, i) => (
-              <span key={w} className={`gn-h1-w${i === 2 ? ' is-accent' : ''}`} style={{ ['--i' as string]: i }} aria-hidden="true">
-                {w}
-              </span>
-            ))}
-          </h1>
-          <p className="gn-lead gn-hero-in" style={{ ['--i' as string]: 5 }}>
-            أونو، كوتشينة، سكرابل وأكتر. كل لعبة بشرحها، ومن الترابيزة لحد بيتك.
-          </p>
-          <div className="gn-hero-ctas gn-hero-in" style={{ ['--i' as string]: 6 }}>
-            <a className="gn-cta" href="#deal">
-              ابدأ الليلة
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <polyline points="6 13 12 19 18 13" />
-              </svg>
-            </a>
-            <a className="gn-cta-ghost" href="#collection">شوف الألعاب</a>
-          </div>
-        </div>
-        <div className="gn-box-tip" ref={tipRef} aria-hidden="true">
-          <b />
-          <small>اضغط تفتحها</small>
-        </div>
-        <div className="gn-scroll-hint" aria-hidden="true">
-          <span>اسحب لتحت</span>
-          <i />
-        </div>
-      </section>
-
       <section className="gn-deal" id="deal">
         <div className="gn-deal-sticky">
+          <section className="gn-hero" id="top">
+            <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
+            <div className="gn-hero-copy">
+              <p className="gn-kicker gn-hero-in" style={{ ['--i' as string]: 0 }}>Game Night · متجر ألعاب ورقية</p>
+              <h1 className="gn-h1" aria-label={HEADLINE.join(' ')}>
+                {HEADLINE.map((w, i) => (
+                  <span key={w} className={`gn-h1-w${i === 2 ? ' is-accent' : ''}`} style={{ ['--i' as string]: i }} aria-hidden="true">
+                    {w}
+                  </span>
+                ))}
+              </h1>
+              <p className="gn-lead gn-hero-in" style={{ ['--i' as string]: 5 }}>
+                أونو، كوتشينة، سكرابل وأكتر. كل لعبة بشرحها، ومن الترابيزة لحد بيتك.
+              </p>
+              <div className="gn-hero-ctas gn-hero-in" style={{ ['--i' as string]: 6 }}>
+                <a
+                  className="gn-cta"
+                  href="#deal"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.scrollTo({ top: window.innerHeight * 0.95, behavior: 'smooth' });
+                  }}
+                >
+                  ابدأ الليلة
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="6 13 12 19 18 13" />
+                  </svg>
+                </a>
+                <button type="button" className="gn-cta-ghost" onClick={openHall}>ادخل القاعة</button>
+              </div>
+            </div>
+            <div className="gn-box-tip" ref={tipRef} aria-hidden="true">
+              <b />
+              <small>اضغط تفتحها</small>
+            </div>
+            <div className="gn-scroll-hint" aria-hidden="true">
+              <span>اسحب لتحت</span>
+              <i />
+            </div>
+          </section>
           <div className="gn-chapter">
             <span className="gn-chapter-num">٠٢</span>
             <h2 className="gn-h2">التوزيع</h2>

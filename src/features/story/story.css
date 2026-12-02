@@ -68,10 +68,9 @@ html.gn-booted .gn-loader img { animation: gn-loader-float 3s ease-in-out infini
    Two moods, set on .gn-root[data-mood]: "dark" = night, only the pendant lamp is on (default);
    "light" = day, the cream room. The 3D scene follows the same switch. */
 .gn-hero {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 1;
-  height: 100vh;
-  height: 100svh;
   padding-inline: 24px;
   display: flex;
   justify-content: center;
@@ -361,7 +360,7 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
 .gn-deal {
   position: relative;
   z-index: 1;
-  height: 320vh;
+  height: 380vh;
 }
 .gn-deal-sticky {
   position: sticky;
@@ -386,7 +385,7 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
   box-shadow: 0 18px 50px rgba(24, 58, 56, 0.22);
   align-self: flex-start;
   /* Appears only once the section is pinned (--deal starts at 0 when it is). */
-  opacity: clamp(0, calc(var(--deal) * 14), 1);
+  opacity: clamp(0, calc((var(--deal) - 0.1) * 14), 1);
 }
 .gn-chapter-num {
   font-size: 18px;
@@ -407,9 +406,9 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
   opacity: 0;
   transform: translateY(16px);
 }
-.gn-step-1 { opacity: clamp(0, calc((var(--deal) - 0.02) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.02) * 10), 1)) * 16px)); }
-.gn-step-2 { opacity: clamp(0, calc((var(--deal) - 0.3) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.3) * 10), 1)) * 16px)); }
-.gn-step-3 { opacity: clamp(0, calc((var(--deal) - 0.62) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.62) * 10), 1)) * 16px)); color: var(--gn-orange-ink); }
+.gn-step-1 { opacity: clamp(0, calc((var(--deal) - 0.14) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.14) * 10), 1)) * 16px)); }
+.gn-step-2 { opacity: clamp(0, calc((var(--deal) - 0.38) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.38) * 10), 1)) * 16px)); }
+.gn-step-3 { opacity: clamp(0, calc((var(--deal) - 0.64) * 10), 1); transform: translateY(calc((1 - clamp(0, calc((var(--deal) - 0.64) * 10), 1)) * 16px)); color: var(--gn-orange-ink); }
 
 /* Hall open: the page behind must not scroll. */
 html.gn-hall-open {

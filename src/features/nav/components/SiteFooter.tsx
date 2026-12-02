@@ -43,7 +43,7 @@ export default function SiteFooter() {
 
         <nav className="gn-foot-links" aria-label="روابط">
           <h3>تصفّح</h3>
-          <a href="/#hall">القاعة</a>
+          <a href="/#top">القاعة</a>
           <a href="/#collection">الألعاب</a>
           <a href="/bundles">الباقات</a>
           <a href="/rules">مكتبة القواعد</a>
