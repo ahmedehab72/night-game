@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import '../story.css'; // lamp, cta buttons and the hover label live here
+import { Link } from 'react-router-dom';
+import '../story.css'; // the lamp, cta buttons and hover label live here
 import '../table-chapter.css';
-import type { Mood, StoryScene } from '../lib/storyScene';
+import type { Mood, TableScene } from '../lib/tableScene';
 import Lamp from './Lamp';
+import Bookcase from './Bookcase';
 import { GAMES, formatPrice } from '../../../shared/data/games';
 import { getBundle, shippingFor } from '../../../shared/data/catalog';
-import { bagDrawer, bagSubtotal, useBag } from '../../../shared/lib/bagStore';
+import { bag, bagDrawer, bagSubtotal, useBag } from '../../../shared/lib/bagStore';
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ar = (n: number) => n.toLocaleString('ar-EG');
 const MOOD_KEY = 'gn-mood';
 const readMood = (): Mood => {
@@ -20,33 +20,44 @@ const readMood = (): Mood => {
 };
 
 /**
- * "Your night": the card table under the lamp. The game boxes standing on it are the games in the bag
- * (an empty dashed spot for the rest); scrolling deals the cards, and the closing button takes you to
- * checkout. The lamp's pull cord switches this chapter between night and day.
+ * "Your night". A bookcase on the left holds the games like books; pull one out and its box lands on the realistic
+ * card table. The games on the table ARE the bag: picking = adding, putting it back = removing. The lamp's pull cord
+ * switches this section between night and day.
  */
 export default function TableChapter() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const lampRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<StoryScene | null>(null);
-  const navigate = useNavigate();
+  const sceneRef = useRef<TableScene | null>(null);
   const [mood, setMood] = useState<Mood>(readMood);
 
-  // Games on the table = games in the bag (a bundle puts all of its games there).
   const lines = useBag();
-  const slugs = useMemo(() => {
-    const out = new Set<string>();
+  const { onTable, direct } = useMemo(() => {
+    const table = new Set<string>();
+    const dir = new Set<string>();
     for (const l of lines) {
       const b = getBundle(l.slug);
-      if (b) b.games.forEach((s) => out.add(s));
-      else out.add(l.slug);
+      if (b) b.games.forEach((s) => table.add(s));
+      else {
+        table.add(l.slug);
+        dir.add(l.slug);
+      }
     }
-    return [...out];
+    return { onTable: table, direct: dir };
   }, [lines]);
+  const slugs = useMemo(() => [...onTable], [onTable]);
   const slugsRef = useRef(slugs);
   const moodRef = useRef(mood);
+
+  // The one action: a game on the table <-> a game in the bag.
+  const toggle = (slug: string) => {
+    if (!onTable.has(slug)) bag.add(slug);
+    else if (direct.has(slug)) bag.remove(slug);
+    else bagDrawer.open(); // it is there through a bundle: manage it in the bag
+  };
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
 
   useEffect(() => {
     slugsRef.current = slugs;
@@ -66,44 +77,28 @@ export default function TableChapter() {
   useEffect(() => {
     const section = sectionRef.current!;
     const canvas = canvasRef.current!;
-    let disposed = false;
+    let alive = true;
     let loading = false;
-    let near = false; // is the chapter within ~a screen of the viewport (then, and only then, we draw)
+    let near = true;
 
-    const update = () => {
-      const span = Math.max(1, section.offsetHeight - window.innerHeight);
-      const p = clamp01(-section.getBoundingClientRect().top / span);
-      section.style.setProperty('--s', p.toFixed(4));
-      sceneRef.current?.setProgress(p);
-      // The title/closing button show at the start and again at the end; the cards dealing is the middle.
-      copyRef.current?.classList.toggle('is-on', p < 0.18 || p > 0.76);
-      // At the end the camera is down on the felt: the text must be light whatever the mood.
-      copyRef.current?.classList.toggle('is-end', p > 0.5);
-    };
-    let raf = 0;
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(() => ((raf = 0), update()));
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-
-    // Build the 3D scene a couple of screens ahead (so it is ready on arrival), draw it only while near.
+    // three.js + the table model load a couple of screens before the section; it draws only while near
     const loader = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !sceneRef.current && !loading) {
           loading = true;
-          import('../lib/storyScene').then(({ createStoryScene }) => {
-            if (disposed) return;
+          import('../lib/tableScene').then(({ createTableScene }) => {
+            if (!alive) return;
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            sceneRef.current = createStoryScene(canvas, {
+            sceneRef.current = createTableScene(canvas, {
               reducedMotion: reduced,
               mood: moodRef.current,
               selected: slugsRef.current,
               games: GAMES.map((g) => ({ slug: g.slug, imageUrl: g.imageUrl, accent: g.accent })),
+              // wide screens: the table sits to the right of the bookcase
+              shift: () => (window.innerWidth >= 900 ? 0.17 : 0),
               onTableX: (x) => lampRef.current?.style.setProperty('--lamp-x', `${x}px`),
-              onOpenGame: (slug) => navigate(`/game/${slug}`),
-              onHoverGame: (slug, x, y) => {
+              onToggle: (slug) => toggleRef.current(slug),
+              onHover: (slug, x, y) => {
                 const tip = tipRef.current;
                 if (!tip) return;
                 const g = slug ? GAMES.find((gg) => gg.slug === slug) : null;
@@ -114,7 +109,6 @@ export default function TableChapter() {
               },
             });
             sceneRef.current.setPaused(!near);
-            update();
           });
         }
       },
@@ -126,21 +120,18 @@ export default function TableChapter() {
         near = entry.isIntersecting;
         sceneRef.current?.setPaused(!near);
       },
-      { rootMargin: '60% 0px' }
+      { rootMargin: '40% 0px' }
     );
     runner.observe(section);
 
     return () => {
-      disposed = true;
+      alive = false;
       loader.disconnect();
       runner.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [navigate]);
+  }, []);
 
   const count = slugs.length;
   const subtotal = bagSubtotal(lines);
@@ -149,48 +140,35 @@ export default function TableChapter() {
   const word = count === 1 ? 'لعبة' : count === 2 ? 'لعبتين' : 'ألعاب';
 
   return (
-    <section className="gn-tc" id="last-hand" ref={sectionRef} data-mood={mood} aria-label="ليلتك">
-      <div className="gn-tc-sticky">
-        <canvas className="gn-tc-canvas" ref={canvasRef} aria-hidden="true" />
-        <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
+    <section className="gn-tc" id="collection" ref={sectionRef} data-mood={mood} aria-label="ليلتك">
+      <canvas className="gn-tc-canvas" ref={canvasRef} aria-hidden="true" />
+      <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
 
-        <div className="gn-tc-copy is-on" ref={copyRef}>
-          <span className="gn-tc-kicker">٠٥</span>
-          <h2>{count ? 'ليلتك جاهزة' : 'الترابيزة لسه فاضية'}</h2>
-          <p aria-live="polite">
-            {count
-              ? `${ar(count)} ${word} على الترابيزة. الإجمالي ${formatPrice(total)}${shipping === 0 ? '، والشحن مجاني' : ''}.`
-              : 'ضيف لعبة من الرف وهتنزل علبتها هنا.'}
-          </p>
+      <div className="gn-tc-copy">
+        <span className="gn-tc-kicker">٠٤</span>
+        <h2>{count ? 'ليلتك جاهزة' : 'ليلتك لسه فاضية'}</h2>
+        <p aria-live="polite">
+          {count
+            ? `${ar(count)} ${word} على الترابيزة. الإجمالي ${formatPrice(total)}${shipping === 0 ? '، والشحن مجاني' : ''}.`
+            : 'اسحب لعبة من المكتبة وهتنزل علبتها على الترابيزة.'}
+        </p>
+        {count > 0 && (
           <div className="gn-tc-ctas">
-            {count ? (
-              <>
-                <Link className="gn-cta" to="/checkout">
-                  اقفل الليلة · {formatPrice(total)}
-                </Link>
-                <button type="button" className="gn-cta-ghost" onClick={bagDrawer.open}>
-                  راجع السلة
-                </button>
-              </>
-            ) : (
-              <a
-                className="gn-cta"
-                href="#collection"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                اختار لعبة
-              </a>
-            )}
+            <Link className="gn-cta" to="/checkout">
+              اقفل الليلة · {formatPrice(total)}
+            </Link>
+            <button type="button" className="gn-cta-ghost" onClick={bagDrawer.open}>
+              راجع السلة
+            </button>
           </div>
-        </div>
+        )}
+      </div>
 
-        <div className="gn-box-tip" ref={tipRef} aria-hidden="true">
-          <b />
-          <small>اضغط تفتحها</small>
-        </div>
+      <Bookcase games={GAMES} onTable={onTable} onPick={toggle} />
+
+      <div className="gn-box-tip" ref={tipRef} aria-hidden="true">
+        <b />
+        <small>اضغط ترجّعها للمكتبة</small>
       </div>
     </section>
   );

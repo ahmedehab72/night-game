@@ -1,55 +1,146 @@
-/* "Your night": the card table chapter. Night (dark) by default; the lamp's cord switches it to day. */
+/* "Your night": the bookcase on the left, the realistic card table on the right, the lamp over it. */
 .gn-tc {
   --s: 0;
   position: relative;
   z-index: 2;
-  /* one screen to arrive, then 1.6 screens of scrolling to deal the cards */
-  height: calc(100svh + 160vh);
+  height: max(100svh, 780px);
+  overflow: hidden;
   background: #0f2422;
   color: var(--gn-cream);
   font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
 }
 .gn-tc[data-mood='light'] { background: var(--gn-cream); color: var(--gn-green); }
 .gn-tc button, .gn-tc a { font-family: inherit !important; }
-.gn-tc-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .gn-tc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* title / closing block, centred under the lamp */
+/* title block, above the table (the table is pushed right on wide screens, the lamp follows it) */
 .gn-tc-copy {
   position: absolute;
-  inset-inline: 24px;
-  top: clamp(200px, 26vh, 250px);
+  z-index: 3;
+  top: clamp(168px, 21.5vh, 204px);
+  left: 33%;
+  right: 3%;
   display: grid;
   justify-items: center;
   gap: 10px;
   text-align: center;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.45s ease, visibility 0s linear 0.45s, top 0.6s ease;
 }
-.gn-tc-copy.is-on { opacity: 1; visibility: visible; transition: opacity 0.45s ease; }
-/* closing block over the felt: always light type */
-.gn-tc .gn-tc-copy.is-end { color: var(--gn-cream); top: clamp(100px, 14vh, 140px); }
-.gn-tc .gn-tc-copy.is-end h2 { text-shadow: 0 6px 34px rgba(0, 0, 0, 0.55); }
-.gn-tc .gn-tc-copy.is-end .gn-tc-kicker { color: var(--gn-orange-light); }
-.gn-tc .gn-tc-copy.is-end .gn-cta-ghost { color: var(--gn-cream); background: rgba(15, 36, 34, 0.55); }
 .gn-tc-kicker { font-size: 18px; font-weight: 800; letter-spacing: 0.08em; color: var(--gn-orange-light); }
-.gn-tc-copy h2 { margin: 0; font-size: clamp(40px, 6.4vw, 84px); line-height: 1.02; font-weight: 800; text-shadow: 0 6px 34px rgba(0, 0, 0, 0.4); }
-.gn-tc-copy p { margin: 0; max-width: 30em; font-size: clamp(17px, 1.8vw, 22px); font-weight: 600; line-height: 1.6; opacity: 0.92; }
+.gn-tc-copy h2 { margin: 0; font-size: clamp(36px, 4.8vw, 66px); line-height: 1.02; font-weight: 800; text-shadow: 0 6px 34px rgba(0, 0, 0, 0.4); }
+.gn-tc-copy p { margin: 0; max-width: 28em; font-size: clamp(17px, 1.7vw, 21px); font-weight: 600; line-height: 1.6; opacity: 0.92; }
 .gn-tc-ctas { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; pointer-events: auto; }
-
-/* day colours */
 .gn-tc[data-mood='light'] .gn-tc-kicker { color: var(--gn-orange-ink); }
 .gn-tc[data-mood='light'] .gn-tc-copy h2 { text-shadow: none; }
 .gn-tc[data-mood='dark'] .gn-cta-ghost { color: var(--gn-cream); background: rgba(15, 36, 34, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .gn-tc[data-mood='dark'] .gn-cta-ghost:hover { background: rgba(253, 251, 239, 0.12); }
 .gn-tc[data-mood='light'] .gn-cta-ghost { background: rgba(253, 251, 239, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
+/* ============ the bookcase ============ */
+.gn-bc {
+  --wood: #5a3720;
+  --wood-d: #3d2414;
+  --wood-l: #8a5a35;
+  position: absolute;
+  z-index: 4;
+  left: clamp(16px, 3vw, 56px);
+  top: 54%;
+  translate: 0 -50%;
+  --k: 0.8;
+  width: clamp(210px, 21vw, 290px);
+  display: grid;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45));
+}
+.gn-bc-crown { height: 18px; margin-inline: -8px; border-radius: 6px 6px 2px 2px; background: linear-gradient(var(--wood-l), var(--wood)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25); }
+.gn-bc-body {
+  display: grid;
+  padding: 10px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 3px, transparent 3px 7px),
+    #24150b;
+  border-inline: 10px solid var(--wood);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.gn-bc-shelf { position: relative; display: grid; align-items: end; padding-top: 14px; }
+.gn-bc-books { margin: 0; padding: 0 6px; list-style: none; display: flex; align-items: flex-end; justify-content: center; gap: 5px; min-height: calc(214px * var(--k, 1)); }
+.gn-bc-board {
+  display: block;
+  height: 14px;
+  margin-inline: -10px;
+  background: linear-gradient(var(--wood-l), var(--wood) 50%, var(--wood-d));
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+.gn-bc-plinth { height: 16px; margin-inline: -8px; border-radius: 2px 2px 6px 6px; background: linear-gradient(var(--wood), var(--wood-d)); }
+
+/* one book (a game), standing on the shelf */
+.gn-bc-book {
+  position: relative;
+  display: block;
+  width: calc(var(--w) * var(--k, 1));
+  height: calc(var(--h) * var(--k, 1));
+  transform-origin: 50% 100%;
+  transform: rotate(var(--tilt, 0deg));
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.4, 1), opacity 0.3s ease;
+}
+.gn-bc-book:hover:not(.is-placed) { transform: translateY(-12px) rotate(var(--tilt, 0deg)); }
+.gn-bc-book:focus-visible { outline: 3px solid var(--gn-orange); outline-offset: 3px; }
+.gn-bc-spine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 10px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.08) 20%, transparent 55%, rgba(0, 0, 0, 0.28)), var(--spine, #a93a21);
+  color: var(--gn-cream);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 2px 0 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.45s cubic-bezier(0.3, 1, 0.4, 1), opacity 0.3s ease;
+}
+.gn-bc-book[data-accent='orange'] { --spine: #b8452a; }
+.gn-bc-book[data-accent='green'] { --spine: #1f4a47; }
+.gn-bc-book[data-accent='cream'] { --spine: #d8cba6; }
+.gn-bc-book[data-accent='cream'] .gn-bc-spine { color: #183a38; }
+.gn-bc-spine b { writing-mode: vertical-rl; font-size: clamp(15px, 1.3vw, 19px); font-weight: 800; line-height: 1; letter-spacing: 0.02em; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+.gn-bc-spine small { writing-mode: vertical-rl; font-size: 9px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.8; }
+.gn-bc-band { display: block; width: 100%; height: 5px; background: rgba(253, 251, 239, 0.7); box-shadow: 0 7px 0 rgba(253, 251, 239, 0.35); }
+.gn-bc-book[data-accent='cream'] .gn-bc-band { background: rgba(24, 58, 56, 0.6); box-shadow: 0 7px 0 rgba(24, 58, 56, 0.3); }
+.gn-bc-band.is-bottom { box-shadow: 0 -7px 0 rgba(253, 251, 239, 0.35); }
+
+/* pulled out: the spine lifts away and the dashed gap stays as the "put it back" button */
+.gn-bc-gap { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px; border: 2px dashed rgba(253, 251, 239, 0.28); color: rgba(253, 251, 239, 0.6); font-size: 24px; font-weight: 800; opacity: 0; transition: opacity 0.3s ease; }
+.gn-bc-book.is-placed .gn-bc-spine { transform: translateY(-34px) rotate(-10deg) scale(0.9); opacity: 0; pointer-events: none; }
+.gn-bc-book.is-placed .gn-bc-gap { opacity: 1; }
+.gn-bc-book.is-placed:hover .gn-bc-gap { border-color: var(--gn-orange-light); color: var(--gn-orange-light); }
+
+/* ============ phones: the bookcase becomes one row along the bottom ============ */
 @media (max-width: 899px) {
-  .gn-tc-copy { top: clamp(220px, 28vh, 270px); }
-  .gn-tc .gn-tc-copy.is-end { top: clamp(96px, 13vh, 130px); }
+  .gn-tc { height: max(100svh, 700px); }
+  .gn-tc-copy { left: 16px; right: 16px; top: clamp(200px, 27vh, 250px); }
+  .gn-bc {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 14px;
+    translate: none;
+    width: auto;
+    --k: 1;
+    margin-inline: 12px;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.4));
+  }
+  .gn-bc-crown, .gn-bc-plinth { display: none; }
+  .gn-bc-body { grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px; border-inline-width: 6px; overflow-x: auto; scrollbar-width: none; gap: 8px; }
+  .gn-bc-body::-webkit-scrollbar { display: none; }
+  .gn-bc-shelf { padding-top: 8px; min-width: max-content; }
+  .gn-bc-books { min-height: 0; gap: 4px; padding-inline: 4px; }
+  .gn-bc-book { width: calc(var(--w) * 0.66); height: calc(var(--h) * 0.56); }
+  .gn-bc-spine b { font-size: 12px; }
+  .gn-bc-spine small { display: none; }
+  .gn-bc-board { height: 9px; margin-inline: -6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gn-tc-copy { transition: none; }
+  .gn-bc-book, .gn-bc-spine { transition: none; }
 }
