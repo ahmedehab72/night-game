@@ -263,6 +263,12 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
     scrollToProgress(PLAY_FROM + q * (1 - PLAY_FROM));
   };
 
+  const setBoxAngle = (angle: number) => {
+    // Keep the angle within half a turn of the scroll animation's pose.
+    boxAngle.current = angle - 360 * Math.round(angle / 360);
+    boxRef.current?.style.setProperty('--spin', `${boxAngle.current}deg`);
+  };
+
   return (
     <section
       className="gn-gs"
@@ -307,15 +313,14 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
               const dy = event.clientY - drag.y;
               if (!drag.moved && Math.hypot(dx, dy) < BOX_DRAG_THRESHOLD) return;
               drag.moved = true;
-              const angle = drag.angle + (dx / drag.width) * 360;
-              // Keep the angle within half a turn of the scroll animation's pose.
-              boxAngle.current = angle - 360 * Math.round(angle / 360);
-              boxRef.current?.style.setProperty('--spin', `${boxAngle.current}deg`);
+              setBoxAngle(drag.angle + (dx / drag.width) * 360);
             }}
             onPointerUp={(event) => {
               const drag = boxDrag.current;
               if (!drag || drag.id !== event.pointerId) return;
-              skipBoxClick.current = drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= BOX_DRAG_THRESHOLD;
+              const dx = event.clientX - drag.x;
+              skipBoxClick.current = drag.moved || Math.hypot(dx, event.clientY - drag.y) >= BOX_DRAG_THRESHOLD;
+              if (skipBoxClick.current) setBoxAngle(drag.angle + (dx / drag.width) * 360);
               boxDrag.current = null;
             }}
             onLostPointerCapture={(event) => {
