@@ -31,7 +31,7 @@
   width: var(--w);
   height: var(--d);
   transform-style: preserve-3d;
-  transform: rotateX(calc(56deg + var(--py) * -6deg)) rotateZ(calc(var(--px) * 14deg));
+  transform: rotateY(calc(var(--spin, 0deg) * var(--spin-weight, 1))) rotateX(calc(56deg + var(--py) * -6deg)) rotateZ(calc(var(--px) * 14deg));
 }
 .gb.is-closed .gb-tilt { top: calc(var(--w) * 0.22); }
 .gb-base, .gb-lid { position: absolute; inset: 0; transform-style: preserve-3d; }

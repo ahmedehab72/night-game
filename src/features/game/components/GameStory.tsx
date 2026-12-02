@@ -61,8 +61,10 @@ const CARD_COLORS: Record<Game['accent'], string[]> = {
 
 const OPEN_FROM = 0.14; // where the lid starts to lift
 const OPEN_TO = 0.36;
+const CONTENTS_AT = 0.4; // lid and contents are fully revealed, before the cards leave
 const FLY_FROM = 0.43; // the cards leave the box
 const PLAY_FROM = 0.58; // from here the rules + the table animation run
+const BOX_DRAG_THRESHOLD = 6;
 
 interface Props {
   game: Game;
@@ -81,6 +83,9 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
   const flyRefs = useRef<(HTMLElement | null)[]>([]);
   const stageRef = useRef<GameStage | null>(null);
   const progress = useRef(0);
+  const boxAngle = useRef(0);
+  const boxDrag = useRef<{ id: number; x: number; y: number; angle: number; width: number; moved: boolean } | null>(null);
+  const skipBoxClick = useRef(false);
 
   const [phase, setPhase] = useState<'hero' | 'box' | 'play'>('hero');
   const [step, setStep] = useState(0);
@@ -119,7 +124,7 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
     const tilt = () => {
       tiltRaf = requestAnimationFrame(tilt);
       if (!visible || reduced) return;
-      const k = phaseRef.current === 'hero' ? 1 : 0;
+      const k = phaseRef.current === 'hero' && !boxDrag.current?.moved ? 1 : 0;
       ptr.cx += (ptr.x * k - ptr.cx) * 0.07;
       ptr.cy += (ptr.y * k - ptr.cy) * 0.07;
       box.style.setProperty('--px', ptr.cx.toFixed(3));
@@ -149,6 +154,7 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
       const open = ease(clamp01((p - OPEN_FROM) / (OPEN_TO - OPEN_FROM)));
       box.style.setProperty('--open', open.toFixed(3));
       box.style.setProperty('--out', clamp01((p - FLY_FROM) / 0.08).toFixed(3));
+      box.style.setProperty('--spin-weight', (1 - ease(clamp01((p - 0.12) / (0.25 - 0.12)))).toFixed(3));
       const ow = wrap.offsetWidth;
       const oh = wrap.offsetHeight;
       // the wrapper scales from its top-left corner, so the offsets shrink with the scale too
@@ -243,11 +249,18 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
     };
   }, [game.slug, n, sectionRef, onProgress]);
 
+  const scrollToProgress = (p: number) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const span = Math.max(1, section.offsetHeight - window.innerHeight);
+    const top = window.scrollY + section.getBoundingClientRect().top + p * span;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+  };
+
   const jumpToStep = (i: number) => {
-    const section = sectionRef.current!;
-    const span = section.offsetHeight - window.innerHeight;
     const q = (i + 0.5) / n;
-    window.scrollTo({ top: section.offsetTop + (PLAY_FROM + q * (1 - PLAY_FROM)) * span, behavior: 'smooth' });
+    scrollToProgress(PLAY_FROM + q * (1 - PLAY_FROM));
   };
 
   return (
@@ -269,6 +282,52 @@ export default function GameStory({ game, addLabel, onAdd, onProgress, sectionRe
 
         <div className="gn-gs-box" ref={boxWrapRef}>
           <GameBox game={game} ref={boxRef} className="is-story" />
+          <button
+            type="button"
+            className="gn-gs-box-control"
+            hidden={phase !== 'hero'}
+            aria-label={`افتح علبة ${game.nameAr} واعرف اللي جواها`}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0 || boxDrag.current) return;
+              skipBoxClick.current = false;
+              boxDrag.current = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                angle: boxAngle.current,
+                width: event.currentTarget.getBoundingClientRect().width,
+                moved: false,
+              };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              const drag = boxDrag.current;
+              if (!drag || drag.id !== event.pointerId) return;
+              const dx = event.clientX - drag.x;
+              const dy = event.clientY - drag.y;
+              if (!drag.moved && Math.hypot(dx, dy) < BOX_DRAG_THRESHOLD) return;
+              drag.moved = true;
+              const angle = drag.angle + (dx / drag.width) * 360;
+              // Keep the angle within half a turn of the scroll animation's pose.
+              boxAngle.current = angle - 360 * Math.round(angle / 360);
+              boxRef.current?.style.setProperty('--spin', `${boxAngle.current}deg`);
+            }}
+            onPointerUp={(event) => {
+              const drag = boxDrag.current;
+              if (!drag || drag.id !== event.pointerId) return;
+              skipBoxClick.current = drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= BOX_DRAG_THRESHOLD;
+              boxDrag.current = null;
+            }}
+            onLostPointerCapture={(event) => {
+              if (boxDrag.current?.id !== event.pointerId) return;
+              skipBoxClick.current = true;
+              boxDrag.current = null;
+            }}
+            onClick={(event) => {
+              if (phaseRef.current !== 'hero' || (event.detail > 0 && skipBoxClick.current)) return;
+              scrollToProgress(CONTENTS_AT);
+            }}
+          />
         </div>
         <img className="gn-sr-img" src={game.imageUrl} alt={`علبة لعبة ${game.nameAr}`} width={900} height={1200} />
 

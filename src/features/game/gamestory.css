@@ -33,6 +33,18 @@
 .gn-gs-box .gb { --w: clamp(210px, 25vw, 330px); }
 .gb.is-story { height: calc(var(--w) * 1.8); }
 .gb.is-story .gb-tilt { top: calc(var(--w) * 0.62); }
+.gn-gs-box-control {
+  position: absolute;
+  inset-inline: -5%;
+  inset-block: 31% 7%;
+  border-radius: 18px;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.gn-gs-box-control:active { cursor: grabbing; }
+.gn-gs-box-control:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* cards on their way from the box to the table */
 .gn-gs-fly {
