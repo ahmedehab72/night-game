@@ -141,7 +141,7 @@ export default function GameShelf() {
     <section className="gn-s gn-s-shelf" id="collection">
       <div className="gn-s-wrap">
         <span className="gn-s-kicker">٠٤</span>
-        <h2 className="gn-s-h2">كام لاعب الليلة؟</h2>
+        {/* <h2 className="gn-s-h2">كام لاعب الليلة؟</h2>
         <p className="gn-s-lead">اختار عددكم، والرف يبيّنلك الألعاب اللي بتنفع.</p>
 
         <div className="gn-sh-filters">
@@ -186,7 +186,7 @@ export default function GameShelf() {
               </svg>
             </button>
           </div>
-        </div>
+        </div> */}
       </div>
 
       <div className="gn-sh-stage" onKeyDown={onKeyDown}>

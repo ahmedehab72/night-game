@@ -5,7 +5,7 @@ export default function Reviews() {
   return (
     <section className="gn-s gn-s-reviews" id="reviews">
       <div className="gn-s-wrap">
-        <span className="gn-s-kicker">٠٥</span>
+        <span className="gn-s-kicker">٠٦</span>
         <h2 className="gn-s-h2">ليالي لعبوها</h2>
       </div>
       {/* Scrolls by itself; pauses on hover/focus. The second copy only exists to make the loop seamless. */}

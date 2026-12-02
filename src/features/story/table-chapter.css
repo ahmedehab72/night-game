@@ -1,0 +1,55 @@
+/* "Your night": the card table chapter. Night (dark) by default; the lamp's cord switches it to day. */
+.gn-tc {
+  --s: 0;
+  position: relative;
+  z-index: 2;
+  /* one screen to arrive, then 1.6 screens of scrolling to deal the cards */
+  height: calc(100svh + 160vh);
+  background: #0f2422;
+  color: var(--gn-cream);
+  font-family: 'Thmanyah Sans', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+}
+.gn-tc[data-mood='light'] { background: var(--gn-cream); color: var(--gn-green); }
+.gn-tc button, .gn-tc a { font-family: inherit !important; }
+.gn-tc-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.gn-tc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* title / closing block, centred under the lamp */
+.gn-tc-copy {
+  position: absolute;
+  inset-inline: 24px;
+  top: clamp(200px, 26vh, 250px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s, top 0.6s ease;
+}
+.gn-tc-copy.is-on { opacity: 1; visibility: visible; transition: opacity 0.45s ease; }
+/* closing block over the felt: always light type */
+.gn-tc .gn-tc-copy.is-end { color: var(--gn-cream); top: clamp(100px, 14vh, 140px); }
+.gn-tc .gn-tc-copy.is-end h2 { text-shadow: 0 6px 34px rgba(0, 0, 0, 0.55); }
+.gn-tc .gn-tc-copy.is-end .gn-tc-kicker { color: var(--gn-orange-light); }
+.gn-tc .gn-tc-copy.is-end .gn-cta-ghost { color: var(--gn-cream); background: rgba(15, 36, 34, 0.55); }
+.gn-tc-kicker { font-size: 18px; font-weight: 800; letter-spacing: 0.08em; color: var(--gn-orange-light); }
+.gn-tc-copy h2 { margin: 0; font-size: clamp(40px, 6.4vw, 84px); line-height: 1.02; font-weight: 800; text-shadow: 0 6px 34px rgba(0, 0, 0, 0.4); }
+.gn-tc-copy p { margin: 0; max-width: 30em; font-size: clamp(17px, 1.8vw, 22px); font-weight: 600; line-height: 1.6; opacity: 0.92; }
+.gn-tc-ctas { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; pointer-events: auto; }
+
+/* day colours */
+.gn-tc[data-mood='light'] .gn-tc-kicker { color: var(--gn-orange-ink); }
+.gn-tc[data-mood='light'] .gn-tc-copy h2 { text-shadow: none; }
+.gn-tc[data-mood='dark'] .gn-cta-ghost { color: var(--gn-cream); background: rgba(15, 36, 34, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.gn-tc[data-mood='dark'] .gn-cta-ghost:hover { background: rgba(253, 251, 239, 0.12); }
+.gn-tc[data-mood='light'] .gn-cta-ghost { background: rgba(253, 251, 239, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+@media (max-width: 899px) {
+  .gn-tc-copy { top: clamp(220px, 28vh, 270px); }
+  .gn-tc .gn-tc-copy.is-end { top: clamp(96px, 13vh, 130px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gn-tc-copy { transition: none; }
+}

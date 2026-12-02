@@ -17,7 +17,7 @@ npm run lint     # tsc --noEmit
 
 | المسار | المحتوى |
 |---|---|
-| `/` | لوجو (splash ثابت ثم Intro على كل تحميل) ← ترابيزة 3D ← توزيع الكروت ← قاعة الألعاب ← كولكشن وفلتر ← آراء (بتتحرك لوحدها) ← آخر ورقة ← Footer |
+| `/` | لوجو (splash ثم Intro على كل تحميل) ← **قاعة الألعاب** (بتتمشى فيها بالسكرول) ← رف الألعاب وفلتر عدد اللاعبين ← **ليلتك** (ترابيزة بعلب السلة + توزيع الكروت + اقفل الليلة) ← آراء ← Footer |
 | `/bundles` | باقات الليلة |
 | `/rules` | مكتبة القواعد (بحث + accordion) |
 | `/#hall` | يفتح قاعة الألعاب مباشرة |
@@ -31,7 +31,7 @@ src/
   routes/                Home, GamePage, BundlesPage, RulesPage, Checkout, NotFound (+ router)
   features/
     intro/               شاشة اللوجو (2 ثانية ثم يطير للهيدر)
-    story/               الترابيزة 3D والسكرول (storyScene.ts)
+    story/               الترابيزة 3D: فصل "ليلتك" (TableChapter.tsx) + الهيرو القديم محفوظ (StoryPage.tsx)
     hall/                قاعة الألعاب (hallScene.ts)
     game/                مشغّل أنيميشن دور واحد (gameStage.ts)
     shop/                كولكشن، باقات، قواعد، آراء، آخر ورقة

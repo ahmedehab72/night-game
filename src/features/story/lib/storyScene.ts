@@ -20,6 +20,8 @@ export interface StoryScene {
   setPaused(paused: boolean): void;
   /** Night (lamp only) or day (room lights). Animated. */
   setMood(mood: Mood): void;
+  /** Which game boxes sit on the table; added ones drop in, removed ones leave an empty spot. */
+  setSelected(slugs: string[]): void;
   dispose(): void;
 }
 
@@ -27,6 +29,8 @@ interface Options {
   reducedMotion: boolean;
   mood: Mood;
   games: StoryGame[];
+  /** Slugs of the games that are "on the table" (the ones in the bag). The others show a dashed empty spot. */
+  selected?: string[];
   onReady?: () => void;
   /** Hovered game box in the hero (null = none) and where its top is on screen. */
   onHoverGame?: (slug: string | null, x: number, y: number) => void;
@@ -56,6 +60,9 @@ const CAM_LOOK = [
 // Two lighting set-ups, blended by `moodMix` (0 = day, 1 = night).
 const DAY = { bg: new THREE.Color(0xfdfbef), hemi: 1.25, key: 2.4, spot: 0, shadow: 0.16 };
 const NIGHT = { bg: new THREE.Color(0x0f2422), hemi: 0.16, key: 0.12, spot: 7.5, shadow: 0.4 };
+const SPOT_DAY = new THREE.Color(0x235451);
+const SPOT_NIGHT = new THREE.Color(0xfdfbef);
+const spotColor = new THREE.Color();
 const ACCENT = { orange: 0xc8462a, green: 0x235451, cream: 0xefe6cf } as const;
 
 export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): StoryScene {
@@ -109,8 +116,55 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
     lift: number;
     mats: THREE.MeshStandardMaterial[];
     accent: THREE.Color;
+    /** 0 = not on the table, 1 = on it (animated toward `want`). */
+    t: number;
+    want: number;
+    /** The dashed outline shown while the game is not on the table. */
+    spot: THREE.Mesh;
   }
   const boxes: Box[] = [];
+  const selected = new Set(opts.selected ?? []);
+
+  // dashed rounded rectangle with a plus, drawn white so the material colour can follow the mood
+  const spotTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 150;
+    c.height = 200;
+    const g = c.getContext('2d')!;
+    const x = 8;
+    const y = 8;
+    const w = 134;
+    const h = 184;
+    const r = 16;
+    g.strokeStyle = '#fff';
+    g.lineWidth = 7;
+    g.lineCap = 'round';
+    g.setLineDash([14, 11]);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+    g.stroke();
+    g.setLineDash([]);
+    g.beginPath();
+    g.moveTo(75, 78);
+    g.lineTo(75, 122);
+    g.moveTo(53, 100);
+    g.lineTo(97, 100);
+    g.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const spotGeo = new THREE.PlaneGeometry(0.074 * 1.02, 0.099 * 1.02);
+  const easeOutBack = (v: number) => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(v - 1, 3) + c1 * Math.pow(v - 1, 2);
+  };
   const BW = 0.074;
   const BH = 0.022;
   const BD = 0.099;
@@ -138,7 +192,13 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
     mesh.castShadow = true;
     mesh.userData.slug = g.slug;
     scene.add(mesh);
-    boxes.push({ slug: g.slug, mesh, baseY: TABLE_Y + BH / 2, lift: 0, mats: [side, top], accent });
+    const spot = new THREE.Mesh(spotGeo, new THREE.MeshBasicMaterial({ map: spotTex, transparent: true, depthWrite: false, color: 0xfdfbef }));
+    spot.rotation.order = 'YXZ';
+    spot.rotation.set(-Math.PI / 2, mesh.rotation.y, 0);
+    spot.position.set(x, TABLE_Y + 0.0014, z);
+    scene.add(spot);
+    const on = selected.has(g.slug) ? 1 : 0;
+    boxes.push({ slug: g.slug, mesh, baseY: TABLE_Y + BH / 2, lift: 0, mats: [side, top], accent, t: on, want: on, spot });
   });
 
   let mixer: THREE.AnimationMixer | null = null;
@@ -220,7 +280,7 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
   const pointer = { x: 0, y: 0, nx: 0, ny: 0, inside: false };
   const raycaster = new THREE.Raycaster();
   let hovered: Box | null = null;
-  const inHero = () => current < 0.12 && !paused;
+  const inHero = () => current < 0.3 && !paused;
 
   const onWindowMove = (e: PointerEvent) => {
     pointer.nx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -282,8 +342,8 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
     posCurve.getPoint(current, tmpPos);
     lookCurve.getPoint(current, tmpLook);
     const idle = 1 - smooth(clamp01(current * 5));
-    // Lift the camera in the hero so the table sits lower, under the centred headline (more on tall screens).
-    const drop = camera.aspect < 0.9 ? 0.27 : camera.aspect < 1.7 ? 0.24 : 0.12;
+    // Lift the camera at the start so the table sits a little lower, under the title and the lamp.
+    const drop = camera.aspect < 0.9 ? 0.2 : 0.1;
     tmpPos.y += drop * idle;
     tmpLook.y += drop * idle;
     if (!opts.reducedMotion) {
@@ -306,13 +366,23 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
         new THREE.Vector2((pointer.x / window.innerWidth) * 2 - 1, -(pointer.y / window.innerHeight) * 2 + 1),
         camera
       );
-      const hit = raycaster.intersectObjects(boxes.map((b) => b.mesh), false)[0];
+      const hit = raycaster.intersectObjects(boxes.filter((b) => b.t > 0.9).map((b) => b.mesh), false)[0];
       setHovered(hit ? boxes.find((b) => b.mesh === hit.object) ?? null : null);
     } else setHovered(null);
+    spotColor.copy(SPOT_DAY).lerp(SPOT_NIGHT, m);
     for (const b of boxes) {
+      // a box drops in (with a little bounce) when its game is added, and leaves its dashed spot when removed
+      b.t += Math.sign(b.want - b.t) * Math.min(Math.abs(b.want - b.t), dt * 1.7);
+      const e = b.t >= 1 ? 1 : b.t <= 0 ? 0 : easeOutBack(b.t);
+      b.mesh.visible = b.t > 0.001;
+      b.mesh.scale.setScalar(0.72 + 0.28 * Math.min(e, 1.08));
+      const spotMat = b.spot.material as THREE.MeshBasicMaterial;
+      spotMat.opacity = 1 - b.t;
+      spotMat.color.copy(spotColor);
+      b.spot.visible = b.t < 0.999;
       const goal = b === hovered ? 1 : 0;
       b.lift += (goal - b.lift) * (1 - Math.exp(-dt * 10));
-      b.mesh.position.y = b.baseY + b.lift * 0.045;
+      b.mesh.position.y = b.baseY + b.lift * 0.045 + Math.max(0, 1 - e) * 0.34;
       b.mesh.rotation.x = b.lift * 0.42; // tip the poster toward the viewer
       b.mats[0].emissive.copy(b.accent).multiplyScalar(b.lift * 0.35);
       b.mats[1].emissive.setScalar(b.lift * 0.12);
@@ -343,6 +413,10 @@ export function createStoryScene(canvas: HTMLCanvasElement, opts: Options): Stor
     },
     setPaused(p) {
       paused = p;
+    },
+    setSelected(slugs) {
+      const set = new Set(slugs);
+      for (const b of boxes) b.want = set.has(b.slug) ? 1 : 0;
     },
     setMood(mood) {
       const next = mood === 'dark' ? 1 : 0;
