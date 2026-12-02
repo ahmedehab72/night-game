@@ -27,6 +27,7 @@ const readMood = (): Mood => {
 export default function TableChapter() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const lampRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<TableScene | null>(null);
@@ -77,6 +78,7 @@ export default function TableChapter() {
   useEffect(() => {
     const section = sectionRef.current!;
     const canvas = canvasRef.current!;
+    const copy = copyRef.current!;
     let alive = true;
     let loading = false;
     let near = true;
@@ -94,9 +96,13 @@ export default function TableChapter() {
               mood: moodRef.current,
               selected: slugsRef.current,
               games: GAMES.map((g) => ({ slug: g.slug, imageUrl: g.imageUrl, accent: g.accent })),
-              // wide screens: the table sits to the right of the bookcase
-              shift: () => (window.innerWidth >= 900 ? 0.17 : 0),
-              onTableX: (x) => lampRef.current?.style.setProperty('--lamp-x', `${x}px`),
+              onLayout: ({ tableX, floorY, lampY, beam }) => {
+                section.style.setProperty('--lamp-x', `${tableX}px`);
+                section.style.setProperty('--floor', `${floorY}px`);
+                const lamp = lampRef.current;
+                lamp?.style.setProperty('--rod', `max(0px, calc(${lampY}px / var(--lamp-scale) - var(--shade-opening)))`);
+                lamp?.style.setProperty('--beam', `calc(${beam}px / var(--lamp-scale))`);
+              },
               onToggle: (slug) => toggleRef.current(slug),
               onHover: (slug, x, y) => {
                 const tip = tipRef.current;
@@ -123,11 +129,16 @@ export default function TableChapter() {
       { rootMargin: '40% 0px' }
     );
     runner.observe(section);
+    const copySize = new ResizeObserver(() => {
+      section.style.setProperty('--rod-clearance', `${copy.offsetTop + copy.offsetHeight + 10}px`);
+    });
+    copySize.observe(copy);
 
     return () => {
       alive = false;
       loader.disconnect();
       runner.disconnect();
+      copySize.disconnect();
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
@@ -144,13 +155,13 @@ export default function TableChapter() {
       <canvas className="gn-tc-canvas" ref={canvasRef} aria-hidden="true" />
       <Lamp mood={mood} onToggle={() => setMood((m) => (m === 'dark' ? 'light' : 'dark'))} lampRef={lampRef} />
 
-      <div className="gn-tc-copy">
+      <div className="gn-tc-copy" ref={copyRef}>
         <span className="gn-tc-kicker">٠٤</span>
         <h2>{count ? 'ليلتك جاهزة' : 'ليلتك لسه فاضية'}</h2>
         <p aria-live="polite">
           {count
             ? `${ar(count)} ${word} على الترابيزة. الإجمالي ${formatPrice(total)}${shipping === 0 ? '، والشحن مجاني' : ''}.`
-            : 'اسحب لعبة من المكتبة وهتنزل علبتها على الترابيزة.'}
+            : 'اختار لعبة من المكتبة وهتنزل علبتها على الترابيزة.'}
         </p>
         {count > 0 && (
           <div className="gn-tc-ctas">

@@ -17,7 +17,7 @@ npm run lint     # tsc --noEmit
 
 | المسار | المحتوى |
 |---|---|
-| `/` | لوجو (splash ثم Intro على كل تحميل) ← **قاعة الألعاب** (بتتمشى فيها بالسكرول) ← رف الألعاب وفلتر عدد اللاعبين ← **ليلتك** (ترابيزة بعلب السلة + توزيع الكروت + اقفل الليلة) ← آراء ← Footer |
+| `/` | لوجو (splash ثم Intro) ← **قاعة الألعاب** (بتتمشى فيها بالسكرول) ← **ليلتك** (مكتبة ألعاب وترابيزة بتلف بالسحب) ← آراء ← Footer |
 | `/bundles` | باقات الليلة |
 | `/rules` | مكتبة القواعد (بحث + accordion) |
 | `/#hall` | يفتح قاعة الألعاب مباشرة |
@@ -31,7 +31,7 @@ src/
   routes/                Home, GamePage, BundlesPage, RulesPage, Checkout, NotFound (+ router)
   features/
     intro/               شاشة اللوجو (2 ثانية ثم يطير للهيدر)
-    story/               الترابيزة 3D: فصل "ليلتك" (TableChapter.tsx) + الهيرو القديم محفوظ (StoryPage.tsx)
+    story/               فصل "ليلتك": المكتبة واللمبة (TableChapter.tsx) والترابيزة الدوّارة (tableScene.ts)
     hall/                قاعة الألعاب (hallScene.ts)
     game/                مشغّل أنيميشن دور واحد (gameStage.ts)
     shop/                كولكشن، باقات، قواعد، آراء، آخر ورقة
@@ -43,7 +43,7 @@ src/
     data/reviews.sample.ts  آراء تجريبية
     lib/bagStore.ts      السلة (localStorage)
 public/
-  models/                game-night-table.glb + games/<slug>.glb (من Blender، Draco)
+  models/                table-real.glb + game-night-table.glb + games/<slug>.glb (من Blender، Draco)
   games/<slug>.webp      بوسترات الألعاب
   brand/logo.webp        اللوجو (شفاف)
   fonts/                 ملفات Thmanyah Sans (شوف README جوه)
@@ -54,6 +54,8 @@ scripts/
 ```
 
 ## ملفات الـ 3D والبوسترات
+
+- **فصل «ليلتك»** (`/#collection`): اختار لعبة من المكتبة عشان علبتها تنزل على الترابيزة وتتضاف للسلة. اضغط على العلبة عشان ترجعها. اسحب أفقيًا بالماوس أو باللمس عشان تلفّ الترابيزة، وشدّ حبل اللمبة لتبديل الليل والنهار. على الموبايل المكتبة صف تحت الترابيزة.
 
 - **Blender** (يشتغل من MCP أو يدويًا): `exec(open(r"scripts/blender/games/uno.py").read())` بيبني المشهد ويصدّره لـ `public/models/games/uno.glb`. بنفس الطريقة لباقي الألعاب. حروف سكرابل في `scripts/blender/tex-src/tile.html`.
 - **البوسترات**: افتح `scripts/posters/posters.html#uno` (أو أي slug) وصوّرها 900×1200. الحروف العربي بتتركّب في المتصفح، لأن Blender مش بيركّبها.

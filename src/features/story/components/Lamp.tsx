@@ -19,7 +19,7 @@ export default function Lamp({ mood, onToggle, lampRef }: Props) {
   const [dragging, setDragging] = useState(false);
   const [swing, setSwing] = useState(0);
   const [hinted, setHinted] = useState(false);
-  const drag = useRef<{ y: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; y: number; moved: boolean } | null>(null);
   const skipClick = useRef(false);
 
   const toggle = () => {
@@ -49,32 +49,37 @@ export default function Lamp({ mood, onToggle, lampRef }: Props) {
           aria-pressed={mood === 'light'}
           aria-label={mood === 'dark' ? 'شد الحبل ونوّر الأوضة' : 'شد الحبل وطفّي النور'}
           onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0 || drag.current) return;
+            skipClick.current = false;
             e.currentTarget.setPointerCapture(e.pointerId);
-            drag.current = { y: e.clientY, moved: false };
+            drag.current = { id: e.pointerId, y: e.clientY, moved: false };
             setDragging(true);
           }}
           onPointerMove={(e) => {
-            if (!drag.current) return;
+            if (drag.current?.id !== e.pointerId) return;
             const dy = Math.min(PULL_MAX, Math.max(0, e.clientY - drag.current.y));
             if (dy > 3) drag.current.moved = true;
             setPull(dy);
           }}
-          onPointerUp={() => {
-            if (drag.current?.moved) {
+          onPointerUp={(e) => {
+            if (drag.current?.id !== e.pointerId) return;
+            const distance = e.clientY - drag.current.y;
+            if (drag.current.moved || distance > 3) {
               skipClick.current = true; // the click that follows a drag is not a second toggle
-              if (pull >= PULL_TOGGLE) toggle();
+              if (distance >= PULL_TOGGLE) toggle();
             }
             drag.current = null;
             setDragging(false);
             setPull(0);
           }}
-          onPointerCancel={() => {
+          onLostPointerCapture={(e) => {
+            if (drag.current?.id !== e.pointerId) return;
             drag.current = null;
             setDragging(false);
             setPull(0);
           }}
-          onClick={() => {
-            if (skipClick.current) {
+          onClick={(e) => {
+            if (e.detail > 0 && skipClick.current) {
               skipClick.current = false;
               return;
             }

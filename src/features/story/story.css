@@ -174,18 +174,21 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
 
 /* ---------- The pendant lamp ---------- */
 .gn-lamp {
-  --lamp-x: 50%;
+  --lamp-scale: 0.86;
+  --shade-opening: 82px;
   position: absolute;
   top: 0;
-  left: var(--lamp-x);
+  left: 50%;
   width: 160px;
   margin-left: -80px;
   z-index: 2;
   pointer-events: none;
   opacity: calc(1 - var(--s) * 6);
+  scale: var(--lamp-scale);
+  transform-origin: 50% 0;
 }
-.gn-lamp-rod { position: absolute; left: 50%; top: 0; width: 3px; height: 92px; translate: -50% 0; background: #2d3836; }
-.gn-lamp-body { position: absolute; left: 0; top: 92px; width: 160px; transform-origin: 50% -92px; }
+.gn-lamp-rod { position: absolute; left: 50%; top: 0; width: 3px; height: var(--rod, 70px); translate: -50% 0; background: #2d3836; }
+.gn-lamp-body { position: absolute; inset-inline: 0; top: var(--rod, 70px); width: 160px; transform-origin: 50% calc(-1 * var(--rod, 70px)); }
 .gn-lamp-body.is-swing { animation: gn-lamp-swing 1.8s cubic-bezier(0.3, 0.6, 0.4, 1); }
 @keyframes gn-lamp-swing {
   0% { transform: rotate(0deg); }
@@ -213,9 +216,9 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
 .gn-lamp-beam {
   position: absolute;
   left: 50%;
-  top: 82px;
+  top: var(--shade-opening);
   width: min(820px, 78vw);
-  height: calc(100svh - 190px);
+  height: var(--beam, calc(100svh - 190px));
   translate: -50% 0;
   clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
   background: linear-gradient(to bottom, rgba(255, 214, 150, 0.32), rgba(255, 214, 150, 0.1) 55%, transparent 92%);
@@ -340,16 +343,13 @@ html.gn-intro-lock .gn-hero-in { animation-play-state: paused; }
 
 /* The headline is centred on every screen, so the lamp hangs centred just above it:
    a shorter rod and cord, slightly smaller, and the copy starts below the knob. */
-.gn-lamp { left: 50%; scale: 0.86; transform-origin: 50% 0; }
-.gn-lamp-rod { height: 70px; }
-.gn-lamp-body { top: 70px; transform-origin: 50% -70px; }
 .gn-lamp-cord { height: 120px; }
 .gn-lamp-cord i { height: calc(70px + var(--pull, 0px)); }
 .gn-lamp-cord b { top: calc(68px + var(--pull, 0px)); }
 .gn-lamp-hint { top: 72px; }
 .gn-hero-copy { margin-top: clamp(230px, 30vh, 280px); }
 @media (max-width: 899px) {
-  .gn-lamp { scale: 0.78; }
+  .gn-lamp { --lamp-scale: 0.78; }
 }
 
 @media (prefers-reduced-motion: reduce) {

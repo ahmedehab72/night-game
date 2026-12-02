@@ -6,10 +6,14 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 /**
  * The realistic card table (modelled in Blender: walnut, felt, brass) with the game boxes you picked from the
- * bookcase lying on it. A fixed camera: no zoom, only a whisper of parallax. A pendant lamp lights it at night.
+ * bookcase lying on it. The table and boxes rotate together under a stationary pendant light.
  */
 const MODEL_URL = '/models/table-real.glb';
 const TABLE_Y = 0.771; // felt surface (matches table-real.py)
+const LAMP_POSITION = new THREE.Vector3(0, 1.5, 0.03);
+const UP = new THREE.Vector3(0, 1, 0);
+const DRAG_THRESHOLD = 6;
+const MIN_SPIN = 0.025;
 
 export type Mood = 'dark' | 'light';
 
@@ -26,16 +30,20 @@ export interface TableScene {
   dispose(): void;
 }
 
+interface TableLayout {
+  tableX: number;
+  floorY: number;
+  lampY: number;
+  beam: number;
+}
+
 interface Options {
   games: TableGame[];
   selected: string[];
   mood: Mood;
   reducedMotion: boolean;
-  /** Fraction of the width the table is pushed to the right (room for the bookcase). */
-  shift: () => number;
-  onReady?: () => void;
-  onTableX?: (x: number) => void;
-  /** Hovering a box that is on the table; slug null = none. x/y: screen point just above the box. */
+  onLayout?: (layout: TableLayout) => void;
+  /** Hovering a box that is on the table; slug null = none. x/y are in canvas pixels. */
   onHover?: (slug: string | null, x: number, y: number) => void;
   /** Clicking a box on the table. */
   onToggle?: (slug: string) => void;
@@ -54,7 +62,7 @@ const easeOutBounce = (t: number) => {
 };
 
 const DAY = { bg: new THREE.Color(0xfdfbef), hemi: 1.0, key: 2.2, spot: 0, env: 0.55, shadow: 0.16 };
-const NIGHT = { bg: new THREE.Color(0x0f2422), hemi: 0.12, key: 0.1, spot: 9, env: 0.1, shadow: 0.45 };
+const NIGHT = { bg: new THREE.Color(0x0f2422), hemi: 0.12, key: 0.1, spot: 3.4, env: 0.1, shadow: 0.26 };
 const SIDE = { orange: 0xb8452a, green: 0x1f4a47, cream: 0xd8cba6 } as const;
 const BASE = { orange: 0x8e2f19, green: 0x163a37, cream: 0xbfb08a } as const;
 const SPOT_DAY = new THREE.Color(0x235451);
@@ -83,6 +91,9 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 20);
+  const turn = new THREE.Group();
+  turn.name = 'turn';
+  scene.add(turn);
 
   // image based lighting so the walnut and the brass have something to reflect
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -99,11 +110,13 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.004;
   scene.add(key);
-  const spot = new THREE.SpotLight(0xffd59a, 0, 0, 0.55, 0.65, 2);
-  spot.position.set(0, 2.05, 0.04);
+  const spot = new THREE.SpotLight(0xffd59a, 0, 0, 0.85, 0.65, 2);
+  spot.position.copy(LAMP_POSITION);
   spot.target.position.set(0, TABLE_Y, 0);
   spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.camera.near = 0.2;
+  spot.shadow.camera.far = 5;
   spot.shadow.bias = -0.0003;
   spot.shadow.normalBias = 0.004;
   scene.add(spot, spot.target);
@@ -120,6 +133,33 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
   // ---- the table (Blender) ----
   const standardMats: THREE.MeshStandardMaterial[] = [];
   let disposed = false;
+  const placeholder = new THREE.Group();
+  placeholder.name = 'table-placeholder';
+  const woodenTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.667, 0.64, 0.07, 48),
+    new THREE.MeshStandardMaterial({ color: 0x5a3720, roughness: 0.55 })
+  );
+  woodenTop.position.y = TABLE_Y - 0.037;
+  const feltTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.55, 0.004, 48),
+    new THREE.MeshStandardMaterial({ color: 0x235451, roughness: 0.95 })
+  );
+  feltTop.position.y = TABLE_Y - 0.002;
+  const pedestal = new THREE.Mesh(
+    new THREE.LatheGeometry([
+      new THREE.Vector2(0, 0.004), new THREE.Vector2(0.33, 0.004), new THREE.Vector2(0.31, 0.04),
+      new THREE.Vector2(0.22, 0.09), new THREE.Vector2(0.09, 0.18), new THREE.Vector2(0.075, 0.35),
+      new THREE.Vector2(0.1, 0.57), new THREE.Vector2(0.14, 0.70), new THREE.Vector2(0, 0.70),
+    ], 32),
+    woodenTop.material
+  );
+  for (const mesh of [woodenTop, feltTop, pedestal]) {
+    mesh.castShadow = mesh.receiveShadow = true;
+    placeholder.add(mesh);
+  }
+  turn.add(placeholder);
+
+  const t0 = performance.now();
   const draco = new DRACOLoader();
   draco.setDecoderPath('/draco/');
   const loader = new GLTFLoader();
@@ -128,6 +168,12 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
     MODEL_URL,
     (gltf) => {
       if (disposed) return;
+      placeholder.removeFromParent();
+      woodenTop.geometry.dispose();
+      woodenTop.material.dispose();
+      feltTop.geometry.dispose();
+      feltTop.material.dispose();
+      pedestal.geometry.dispose();
       gltf.scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
@@ -136,14 +182,13 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
         const mat = m.material as THREE.MeshStandardMaterial;
         standardMats.push(mat);
       });
-      scene.add(gltf.scene);
-      wake = Math.max(wake, 6);
-      opts.onReady?.();
+      turn.add(gltf.scene);
+      if (import.meta.env.DEV) (window as unknown as { __tblMs?: number }).__tblMs = Math.round(performance.now() - t0);
+      wakeUp();
     },
     undefined,
     (err) => {
       console.error('Failed to load the table model', err);
-      opts.onReady?.();
     }
   );
 
@@ -206,10 +251,15 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
     const baseMat = new THREE.MeshStandardMaterial({ color: BASE[g.accent], roughness: 0.7 });
     const topMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
     texLoader.load(g.imageUrl, (tex) => {
+      if (disposed) {
+        tex.dispose();
+        return;
+      }
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = maxAniso;
       topMat.map = tex;
       topMat.needsUpdate = true;
+      wakeUp();
     });
     const group = new THREE.Group();
     const base = new THREE.Mesh(baseGeo, baseMat);
@@ -222,12 +272,12 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
     group.add(base, lid);
     const home = new THREE.Vector3(SLOT_X[i % 4], TABLE_Y, SLOT_Z[Math.floor(i / 4) % 2]);
     group.position.copy(home);
-    scene.add(group);
+    turn.add(group);
 
     const spot2 = new THREE.Mesh(spotGeo, new THREE.MeshBasicMaterial({ map: spotTex, transparent: true, depthWrite: false, color: 0xfdfbef }));
     spot2.rotation.set(-Math.PI / 2, 0, JITTER[i % 8]);
     spot2.position.set(home.x, TABLE_Y + 0.0012, home.z);
-    scene.add(spot2);
+    turn.add(spot2);
 
     const on = selected.has(g.slug) ? 1 : 0;
     boxes.push({ slug: g.slug, group, home, yaw: JITTER[i % 8], t: on, want: on, lift: 0, spot: spot2, pickables: [base, lid] });
@@ -241,38 +291,107 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
 
   // ---- pointer ----
   const pointer = { x: 0, y: 0, nx: 0, ny: 0, inside: false };
+  let drag: { id: number; startX: number; startY: number; x: number; time: number; moved: boolean } | null = null;
+  let spinVel = 0;
   const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
   let hovered: Box | null = null;
-  const onWindowMove = (e: PointerEvent) => {
-    pointer.nx = (e.clientX / window.innerWidth) * 2 - 1;
-    pointer.ny = (e.clientY / window.innerHeight) * 2 - 1;
-    wakeUp(90); // the parallax eases for about a second after the pointer stops
+
+  function pickBox(x: number, y: number) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+    ndc.set(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2);
+    raycaster.setFromCamera(ndc, camera);
+    const live = boxes.filter((b) => b.want === 1 && b.t > 0.98);
+    for (const box of live) box.group.updateWorldMatrix(true, true);
+    const hit = raycaster.intersectObjects(live.flatMap((b) => b.pickables), false)[0];
+    return hit ? live.find((b) => b.pickables.includes(hit.object)) ?? null : null;
+  }
+
+  function setHovered(next: Box | null) {
+    if (next === hovered) return;
+    hovered = next;
+    canvas.classList.toggle('is-pointing', next !== null);
+    if (!next) opts.onHover?.(null, 0, 0);
+  }
+
+  const onCanvasDown = (e: PointerEvent) => {
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, time: e.timeStamp, moved: false };
+    spinVel = 0;
+    canvas.setPointerCapture(e.pointerId);
+    wakeUp();
   };
   const onCanvasMove = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
-    pointer.inside = true;
-    wakeUp(20);
+    pointer.inside = e.pointerType === 'mouse' || (e.pointerType === 'pen' && e.buttons === 0);
+    if (!opts.reducedMotion && pointer.inside) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.nx = THREE.MathUtils.clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+      pointer.ny = THREE.MathUtils.clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+    }
+    if (drag?.id === e.pointerId) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= DRAG_THRESHOLD) {
+        drag.moved = true;
+        setHovered(null);
+        canvas.classList.add('is-dragging');
+      }
+      if (drag.moved) {
+        const delta = (e.clientX - drag.x) * 5 / Math.max(360, w);
+        turn.rotation.y += delta;
+        const seconds = Math.max(0.016, (e.timeStamp - drag.time) / 1000);
+        spinVel = THREE.MathUtils.clamp(delta / seconds, -6, 6);
+        drag.x = e.clientX;
+        drag.time = e.timeStamp;
+      }
+    }
+    wakeUp();
   };
   const onCanvasLeave = () => {
     pointer.inside = false;
+    pointer.nx = pointer.ny = 0;
+    setHovered(null);
+    wakeUp();
   };
-  const onCanvasClick = () => {
-    if (hovered) opts.onToggle?.(hovered.slug);
+  const onCanvasEnd = (e: PointerEvent) => {
+    if (drag?.id !== e.pointerId) return;
+    const released = e.type === 'pointerup';
+    const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= DRAG_THRESHOLD;
+    if (!released || opts.reducedMotion || e.timeStamp - drag.time > 85) spinVel = 0;
+    drag = null;
+    canvas.classList.remove('is-dragging');
+    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    if (released && !moved) {
+      const picked = pickBox(e.clientX, e.clientY);
+      if (picked) opts.onToggle?.(picked.slug);
+    }
+    wakeUp();
   };
-  if (!opts.reducedMotion) window.addEventListener('pointermove', onWindowMove, { passive: true });
+  canvas.addEventListener('pointerdown', onCanvasDown);
   canvas.addEventListener('pointermove', onCanvasMove);
   canvas.addEventListener('pointerleave', onCanvasLeave);
-  canvas.addEventListener('click', onCanvasClick);
+  canvas.addEventListener('pointerup', onCanvasEnd);
+  canvas.addEventListener('pointercancel', onCanvasEnd);
+  canvas.addEventListener('lostpointercapture', onCanvasEnd);
 
+  let w = 0;
+  let h = 0;
   const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height || (width === w && height === h)) return;
+    w = width;
+    h = height;
+    renderer.setSize(w, h, false);
+    const wide = w >= 900;
+    camera.setViewOffset(w, h, wide ? -0.17 * w : 0, -(wide ? 0.17 : 0.15) * h, w, h);
     wakeUp();
   };
   resize();
-  window.addEventListener('resize', resize);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
 
   // ---- loop ----
   let raf = 0;
@@ -280,16 +399,23 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
   let moodTarget = opts.mood === 'dark' ? 1 : 0;
   let moodMix = moodTarget;
   let flickerUntil = 0;
-  let lastTableX = -1;
+  let lastLayout: TableLayout | undefined;
   const clock = new THREE.Clock();
   const parallax = { x: 0, y: 0 };
   const tmp = new THREE.Vector3();
-  const LOOK = new THREE.Vector3(0, 0.84, 0.0);
+  const dropOffset = new THREE.Vector3();
+  const LOOK = new THREE.Vector3(0, 0.5, 0);
+  const toPixels = (point: THREE.Vector3) => {
+    point.project(camera);
+    point.x = (point.x + 1) * w / 2;
+    point.y = (1 - point.y) * h / 2;
+    return point;
+  };
 
   const frame = () => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.25);
-    if (paused) return;
+    if (paused || !w || !h || wake === 0) return;
     const t = clock.elapsedTime;
 
     // mood
@@ -310,33 +436,20 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
     parallax.x += (pointer.nx - parallax.x) * (1 - Math.exp(-dt * 3));
     parallax.y += (pointer.ny - parallax.y) * (1 - Math.exp(-dt * 3));
     const aspect = camera.aspect;
-    const fit = aspect < 1.1 ? 1 + (1.1 - aspect) * 1.9 : 1; // narrow screens: pull the camera back
-    tmp.set(parallax.x * 0.06, 1.95 - parallax.y * 0.04, 2.45);
+    const fit = Math.max(w < 900 ? 1.9 : 1, 1 + Math.max(0, 1.1 - aspect) * 1.9);
+    tmp.set(parallax.x * 0.06, 2.1 - parallax.y * 0.04, 3);
     tmp.sub(LOOK).multiplyScalar(fit).add(LOOK);
     camera.position.copy(tmp);
     camera.lookAt(LOOK);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    // push the table right (room for the bookcase) and a little down (room for the title above it)
-    camera.setViewOffset(w, h, -opts.shift() * w, -(aspect < 1.1 ? 0.1 : 0.115) * h, w, h);
     camera.updateMatrixWorld();
 
-    // hover (only boxes that are really on the table)
-    if (pointer.inside) {
-      raycaster.setFromCamera(new THREE.Vector2((pointer.x / w) * 2 - 1, -(pointer.y / h) * 2 + 1), camera);
-      const live = boxes.filter((b) => b.t > 0.98);
-      const hit = raycaster.intersectObjects(live.flatMap((b) => b.pickables), false)[0];
-      const next = hit ? live.find((b) => b.pickables.includes(hit.object)) ?? null : null;
-      if (next !== hovered) {
-        hovered = next;
-        canvas.style.cursor = next ? 'pointer' : '';
-        if (!next) opts.onHover?.(null, 0, 0);
-      }
-    } else if (hovered) {
-      hovered = null;
-      canvas.style.cursor = '';
-      opts.onHover?.(null, 0, 0);
+    if (!drag && spinVel !== 0) {
+      const decay = Math.exp(-dt * 2.6);
+      turn.rotation.y += spinVel * (1 - decay) / 2.6;
+      spinVel *= decay;
+      if (Math.abs(spinVel) < MIN_SPIN) spinVel = 0;
     }
+    setHovered(pointer.inside && !drag?.moved && spinVel === 0 ? pickBox(pointer.x, pointer.y) : null);
 
     spotColor.copy(SPOT_DAY).lerp(SPOT_NIGHT, m);
     for (const b of boxes) {
@@ -348,11 +461,9 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
       b.group.visible = b.t > 0.001;
       const goalLift = b === hovered ? 1 : 0;
       b.lift += (goalLift - b.lift) * (1 - Math.exp(-dt * 10));
-      b.group.position.set(
-        lerp(b.home.x - 0.95, b.home.x, glide),
-        b.home.y + (1 - fall) * 0.55 + b.lift * 0.014,
-        b.home.z - (1 - glide) * 0.05
-      );
+      dropOffset.set(-0.95 * (1 - glide), 0, 0).applyAxisAngle(UP, -turn.rotation.y);
+      b.group.position.copy(b.home).add(dropOffset);
+      b.group.position.y += (1 - fall) * 0.55 + b.lift * 0.014;
       b.group.rotation.set(0, b.yaw + (1 - glide) * 0.5, (1 - glide) * 0.55);
       const spotMat = b.spot.material as THREE.MeshBasicMaterial;
       spotMat.opacity = 1 - e;
@@ -360,22 +471,29 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
       b.spot.visible = e < 0.999;
     }
     if (hovered) {
-      tmp.copy(hovered.group.position).setY(hovered.group.position.y + 0.07).project(camera);
-      opts.onHover?.(hovered.slug, ((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h);
+      hovered.group.getWorldPosition(tmp);
+      tmp.y += 0.07;
+      toPixels(tmp);
+      opts.onHover?.(hovered.slug, tmp.x, tmp.y);
     }
 
-    // where the lamp hangs: straight above the middle of the table
-    if (opts.onTableX) {
-      tmp.set(0, TABLE_Y, 0).project(camera);
-      const x = ((tmp.x + 1) / 2) * w;
-      if (Math.abs(x - lastTableX) > 0.5) {
-        lastTableX = x;
-        opts.onTableX(x);
+    if (opts.onLayout) {
+      toPixels(tmp.set(0, TABLE_Y, 0));
+      const tableX = Math.round(tmp.x);
+      const feltY = tmp.y;
+      const floorY = Math.round(toPixels(tmp.set(0, 0, 0.12)).y);
+      const lampY = Math.round(toPixels(tmp.copy(LAMP_POSITION)).y);
+      const beam = Math.round(feltY - lampY);
+      if (!lastLayout || tableX !== lastLayout.tableX || floorY !== lastLayout.floorY || lampY !== lastLayout.lampY || beam !== lastLayout.beam) {
+        lastLayout = { tableX, floorY, lampY, beam };
+        opts.onLayout(lastLayout);
       }
     }
 
     // keep drawing while anything is still moving
-    if (boxes.some((b) => Math.abs(b.want - b.t) > 1e-4 || Math.abs(b.lift - (b === hovered ? 1 : 0)) > 0.003) || Math.abs(moodTarget - moodMix) > 1e-3 || t < flickerUntil) wakeUp(2);
+    const cameraMoving = Math.abs(pointer.nx - parallax.x) > 0.003 || Math.abs(pointer.ny - parallax.y) > 0.003;
+    const boxMoving = boxes.some((b) => b.want !== b.t || Math.abs(b.lift - (b === hovered ? 1 : 0)) > 0.003);
+    if (spinVel !== 0 || cameraMoving || boxMoving || moodTarget !== moodMix || t < flickerUntil) wakeUp(2);
     if (wake > 0) {
       wake--;
       renderer.render(scene, camera);
@@ -403,11 +521,15 @@ export function createTableScene(canvas: HTMLCanvasElement, opts: Options): Tabl
     dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onWindowMove);
+      observer.disconnect();
+      canvas.removeEventListener('pointerdown', onCanvasDown);
       canvas.removeEventListener('pointermove', onCanvasMove);
       canvas.removeEventListener('pointerleave', onCanvasLeave);
-      canvas.removeEventListener('click', onCanvasClick);
+      canvas.removeEventListener('pointerup', onCanvasEnd);
+      canvas.removeEventListener('pointercancel', onCanvasEnd);
+      canvas.removeEventListener('lostpointercapture', onCanvasEnd);
+      if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+      canvas.classList.remove('is-dragging', 'is-pointing');
       draco.dispose();
       pmrem.dispose();
       envTex.dispose();

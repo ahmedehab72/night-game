@@ -56,8 +56,10 @@ export default function Bookcase({ games, onTable, onPick }: Props) {
                     >
                       <span className="gn-bc-spine">
                         <i className="gn-bc-band is-top" aria-hidden="true" />
-                        <b>{g.nameAr}</b>
-                        <small>{g.nameEn}</small>
+                        <span className="gn-bc-spine-label">
+                          <b>{g.nameAr}</b>
+                          <small>{g.nameEn}</small>
+                        </span>
                         <i className="gn-bc-band is-bottom" aria-hidden="true" />
                       </span>
                       <span className="gn-bc-gap" aria-hidden="true">+</span>
